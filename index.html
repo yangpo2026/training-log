@@ -118,7 +118,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
     <h1>训练记录</h1>
     <div class="date" id="today"></div>
   </div>
-  <div class="status" id="status">记录只存在这个浏览器里，换设备请用同步码搬。</div>
+  <div class="status" id="status">记录存在这个浏览器里；在“备份与同步”里开启自动上传后，每次保存会另存一份到 GitHub。</div>
 
   <div class="plan" id="plan"></div>
 
@@ -247,7 +247,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
     <summary>备份与同步</summary>
     <div class="body">
       <p class="empty" id="synchelp"></p>
-      <p class="empty">记录只存在这个浏览器里，换设备请用同步码搬。</p>
+      <p class="empty">记录存在这个浏览器里；开启下面的自动上传后，每次保存会另存一份到你的 GitHub 私密仓库。</p>
       <div class="row">
         <button class="btn ghost" id="exp" type="button" style="height:40px">复制同步码</button>
         <button class="btn ghost" id="exptxt" type="button" style="height:40px">复制文字版</button>
@@ -380,12 +380,12 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
 
   const loc=readLocal(); sessions=loc.s; measures=loc.m;
   renderAll();
-  setStatus("记录只存在这个浏览器里，换设备请用同步码搬。");
+  setStatus("记录存在这个浏览器里；在“备份与同步”里开启自动上传后，每次保存会另存一份到 GitHub。");
 
   function saveSession(id,doc){ sessions[id]=doc; writeLocal(); ghAuto(); }
   function saveMeasure(id,doc){ measures[id]=doc; writeLocal(); ghAuto(); }
 
-  $("synchelp").textContent="记录只保存在当前浏览器。换设备前复制同步码，再在另一台设备粘贴并导入合并。";
+  $("synchelp").textContent="记录保存在当前浏览器，开启自动上传后云端另有一份。换设备可以复制同步码到另一台粘贴导入，也可以在新设备填钥匙后点“从云端取回”。";
 
   function setStatus(t, warn){ const s=$("status"); s.textContent=t; s.className="status"+(warn?" warn":""); }
 
