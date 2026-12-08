@@ -1,0 +1,537 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>我的训练记录</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap" onerror="this.remove()">
+<style>
+/* Layout: single phone column (max 520px). Day pills on top, exercise rows as a flat list, one Save bar fixed at bottom. */
+:root{
+  --bg:#f4f3ef; --card:#ffffff; --fg:#1d1f22; --muted:#6b6f76; --line:#e2e0da;
+  --accent:#d97a1a; --accent-ink:#ffffff; --soft:#fbeedd; --ok:#2e8b57; --ok-soft:#e3f3ea; --warn:#b4541a; --warn-soft:#fdf0e6;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#16171a; --card:#1f2125; --fg:#ececea; --muted:#9a9ea6; --line:#2e3137;
+  --accent:#f0953a; --accent-ink:#1a1206; --soft:#3a2a16; --ok:#5ec98a; --ok-soft:#1d3327; --warn:#f0a06a; --warn-soft:#3a2516; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#16171a; --card:#1f2125; --fg:#ececea; --muted:#9a9ea6; --line:#2e3137;
+  --accent:#f0953a; --accent-ink:#1a1206; --soft:#3a2a16; --ok:#5ec98a; --ok-soft:#1d3327; --warn:#f0a06a; --warn-soft:#3a2516; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:12px 110px}
+.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.01em;text-wrap:balance}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.date{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.status{font-size:12.5px;color:var(--muted);min-height:1.2em;line-height:1.4}
+.status.warn{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:8px 10px}
+
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;
+  padding:7px 13px;font-size:14px;font-weight:600;cursor:pointer;position:relative;font-family:inherit}
+.tab[aria-selected="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tab.next::after{content:"";position:absolute;top:5px;right:7px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.tab:focus-visible,.btn:focus-visible,input:focus-visible,.chk:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.plan{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.plan button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;padding:8px 6px;cursor:pointer}
+.plan button[aria-pressed="true"]{background:var(--soft);color:var(--fg)}
+.plan button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.hint{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hint b{color:var(--fg);font-weight:600}
+
+.list{display:flex;flex-direction:column;gap:8px}
+.grp{font-size:11.5px;color:var(--accent);font-weight:600;letter-spacing:.04em;margin:4px 2px -4px}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;
+  grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:10px;row-gap:6px;align-items:center}
+.ex.paired{border-left:3px solid var(--accent)}
+.ex .name{font-weight:600;font-size:15px;min-width:0}
+.ex .target{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;display:block;margin-top:1px}
+.ex .target .u{color:var(--accent);font-family:var(--sans);font-weight:600}
+.ex .last{grid-column:1;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:0}
+.ex .last b{color:var(--fg);font-weight:600;font-family:var(--mono)}
+.ex .last .up{color:var(--accent);font-weight:600}
+.ex .ctl{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:8px}
+.kg{position:relative}
+.kg input{width:82px;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);
+  font-family:var(--mono);font-size:17px;font-weight:600;text-align:right;padding:0 30px 0 8px;font-variant-numeric:tabular-nums}
+.kg span{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted);pointer-events:none}
+.kg input::placeholder{color:var(--line);font-weight:500}
+.chk{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--muted);
+  display:grid;place-items:center;cursor:pointer;font-size:11px;font-weight:600;line-height:1.1;text-align:center;font-family:inherit}
+.chk[aria-pressed="true"]{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.bar-in{max-width:520px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.btn{height:46px;border-radius:12px;border:0;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn.primary{flex:1;background:var(--accent);color:var(--accent-ink)}
+.btn.primary:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);padding:0 14px;font-weight:600;font-size:14px}
+.btn.dark{background:var(--fg);color:var(--bg);font-size:14px;height:40px;padding:0 16px;align-self:flex-start}
+.saved{font-size:13px;color:var(--ok);font-weight:600;white-space:nowrap}
+
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+summary{cursor:pointer;font-weight:600;padding:11px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--muted);font-family:var(--mono)}
+details[open] summary::after{content:"–"}
+.body{padding:2px 0 12px;display:flex;flex-direction:column;gap:10px}
+
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td.v{font-family:var(--mono);font-weight:600}
+.tbl{overflow-x:auto}
+.empty{font-size:13px;color:var(--muted);margin:0}
+
+.rules{font-size:13px;color:var(--muted);margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.rules b{color:var(--fg)}
+
+.mrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mrow label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.mrow input{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);
+  font-family:var(--mono);font-size:15px;font-weight:600;text-align:center;padding:0 6px}
+textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);padding:8px;font-family:var(--mono);font-size:12px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.hist{display:flex;flex-direction:column;gap:6px}
+.hrow{display:flex;justify-content:space-between;gap:8px;font-size:13px;border-bottom:1px solid var(--line);padding:6px 0}
+.hrow .d{font-family:var(--mono);color:var(--muted)}
+.hrow .n{font-weight:600}
+.hrow .s{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:right}
+@media (prefers-reduced-motion:no-preference){.tab,.chk,.btn{transition:background .15s,color .15s}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <h1>训练记录</h1>
+    <div class="date" id="today"></div>
+  </div>
+  <div class="status" id="status">记录只存在这个浏览器里，换设备请用同步码搬。</div>
+
+  <div class="plan" id="plan"></div>
+
+  <div class="tabs" role="tablist" id="tabs"></div>
+
+  <div class="hint" id="hint"></div>
+
+  <div class="list" id="list"></div>
+
+  <details open>
+    <summary>一周五练怎么练（安全第一）</summary>
+    <div class="body">
+      <ul class="rules">
+        <li><b>安排</b>：周一 下A → 周二 上A → 周三 功能（轻松日）→ 周四 下B → 周五 上B，周六周日休息。同一部位隔 2-3 天才再练。</li>
+        <li><b>每组留 2 个</b>：感觉还能再做 2 个就停，不做到力竭。连练五天，靠这条保证恢复和安全。</li>
+        <li>组数写 4-5 或 3-4 的，五练版本一律做<b>少的</b>那个数。</li>
+        <li><b>有氧</b>：力量练完做 30 分钟，强度是微喘但能说整句话。坡度走（坡度 8-12，速度 5 左右）、椭圆机、单车都行，不跑步、不做冲刺。腿日用单车或椭圆机放轻松。</li>
+        <li><b>周三是恢复日</b>：重量选轻的，做完应该比来的时候更精神。</li>
+        <li><b>减量信号</b>：前一晚睡不到 6 小时、肠胃不舒服、或同一动作连续两次退步，当天有氧减到 15 分钟，力量每个动作少一组。</li>
+        <li><b>停止信号</b>：关节或腰出现刺痛（不是肌肉酸）、头晕、胸闷，马上停。</li>
+        <li>每 6 周一个轻松周：重量减 30%，组数减 1，有氧照常。</li>
+        <li><b>减肚子</b>：没有只减肚子的动作，肚子是靠吃和总活动量减下去的。这套计划负责保住肌肉、多消耗热量；蛋白质吃够、主食减半、每天 8000 步负责把腰围降下来。只看每月 1 号的腰围。</li>
+        <li>练前 1.5 小时内不吃正餐。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>功能日动作怎么做</summary>
+    <div class="body">
+      <ul class="rules">
+        <li><b>高脚杯深蹲</b>：双手在胸前竖着捧一只哑铃，蹲到大腿水平，胸口挺住，膝盖对着脚尖。</li>
+        <li><b>哑铃登阶</b>：一只脚踩在凳子或踏板上，整只脚踩实，用台上那条腿把身体撑起来，慢慢放下。台子高度到膝盖以下，先徒手做稳再拿哑铃。</li>
+        <li><b>单臂哑铃划船</b>：一手一膝撑在平凳上，背放平，另一只手把哑铃拉向胯边，肩膀不耸、身体不转。</li>
+        <li><b>绳索面拉</b>：绳索调到脸的高度，双手把绳子拉向额头两侧，手肘抬高向后打开，夹紧肩胛骨。专门对付含胸圆肩。</li>
+        <li><b>绳索抗旋转推</b>：侧对龙门架，双手握把手放胸前，向正前方推直再收回。绳索会把你往一边拽，全程身体不转。</li>
+        <li><b>悬挂</b>：双手握单杠挂着，肩膀稍微下沉，不完全松垮。握不住就停，不要硬撑到脱手。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>重量怎么填</summary>
+    <div class="body">
+      <ul class="rules">
+        <li><b>杠总重</b>：杠铃动作填杠子加片的总重量（标准杠 20 kg）。史密斯机也按杠加片算，杠本身的重量各家不同，你用同一台就行。</li>
+        <li><b>单只</b>：哑铃动作填一只哑铃的重量，不是两只加起来。</li>
+        <li><b>器械</b>：填器械上插销对着的数字或片数。</li>
+        <li><b>负重</b>：山羊挺身、俯卧撑、引体徒手就填 0，抱片就填片的重量。</li>
+        <li><b>核心动作</b>：平板支撑、侧平板填每组坚持的秒数；死虫、鸟狗、抬腿填次数。格子右边的单位会变成「秒」或「次」。</li>
+        <li><b>有氧</b>：填实际做了几分钟。</li>
+        <li>超级组已经拆成两行，各填各的重量，左边有橙色竖条的就是一组的两个动作。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>加重规则</summary>
+    <div class="body">
+      <ul class="rules">
+        <li>每组都做到次数<b>上限</b>，点亮「达标」，下次按提示加重。</li>
+        <li>深蹲 <b>+5 kg</b>；杠铃推拉 <b>+2.5 kg</b>；哑铃、器械<b>加一档</b>。</li>
+        <li>加重后做不到下限，就保持这个重量，直到做满。</li>
+        <li>每 7 周一个轻松周：重量减 30%，组数减 1。</li>
+        <li>12 周后换一轮动作，再来一个周期。</li>
+        <li><b>练一休一</b>：昨天练了今天就休。顺序 下A → 上A → 下B → 上B，循环，不用对齐周几。</li>
+        <li>顶部小圆点标的就是今天该练的；哪天没去，下次接着上次的下一个。</li>
+        <li>组数写 4-5 或 3-4 的动作：状态好做多的，睡得差或时间紧做少的。同一动作连续两次退步，那一周全部做少的。</li>
+        <li>「手臂」页是可选加练，不计入轮换，想练就在上肢日结尾加 10 分钟。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>核心动作怎么做（护腰）</summary>
+    <div class="body">
+      <ul class="rules">
+        <li><b>平板支撑</b>：手肘在肩正下方，身体一条直线，收肚子、夹屁股，腰不塌。腰开始往下掉就停。</li>
+        <li><b>死虫</b>：仰卧，手臂朝天，髋膝各弯 90 度。腰贴紧地面，慢慢放下对侧的手和腿，回来换边。腰一离地就缩小幅度。</li>
+        <li><b>侧平板</b>：侧卧，手肘撑地，身体成一条直线，屁股不往后撅。太难就屈膝做。</li>
+        <li><b>鸟狗式</b>：四点跪姿，伸出对侧的手和腿到水平，停 3-5 秒，腰不晃、骨盆不转。</li>
+        <li><b>单手提哑铃站立</b>：原地站直，一只手提一只重哑铃，另一只手空着。身体不往哑铃那边歪，肩膀放平，收紧肚子，撑 30 秒换边。</li>
+        <li><b>绳索卷腹</b>：跪姿面对龙门架，绳索握在头两侧，用肚子把胸口卷向骨盆，屁股不往后坐。</li>
+        <li><b>仰卧屈膝抬腿</b>：仰卧，腰贴地，屈膝把膝盖抬向胸口，慢慢放下，脚不落地。腰顶起来就少放一点。</li>
+        <li><b>山羊挺身</b>：起到身体成一条直线就停，不要往后仰过头。</li>
+        <li>任何动作引起腰疼（不是肌肉酸）就停掉，换成幅度更小的做法。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>拉伸</summary>
+    <div class="body">
+      <ul class="rules">
+        <li><b>练前</b>不做长时间静态拉伸，用动态热身（开胸椎、肩袖激活、臀桥、蛙式）。</li>
+        <li><b>下肢日练后</b>（每侧 30 秒 × 2）：髋屈肌弓步拉伸、仰卧腘绳肌拉伸、仰卧 4 字臀部拉伸、站姿股四头肌拉伸、推墙小腿拉伸。</li>
+        <li><b>上肢日练后</b>（每侧 30 秒 × 2）：门框胸肌拉伸、背阔肌拉伸、肩后侧拉伸、肱三头肌拉伸、上斜方肌拉伸。</li>
+        <li><b>休息日 / 工作间隙</b>：猫牛式 10 次、穿针式胸椎旋转每侧 8 次、泡沫轴胸椎伸展 1-2 分钟、婴儿式 1 分钟、下巴后收 10 次。</li>
+        <li>拉到有牵拉感、不疼，不弹震，正常呼吸。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>主要动作进度</summary>
+    <div class="body">
+      <div class="tbl" id="progress"></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>体围（每月 1 号早上空腹量）</summary>
+    <div class="body">
+      <div class="mrow">
+        <label>腰围 cm<input id="m-waist" type="number" inputmode="decimal" step="0.5" placeholder="92"></label>
+        <label>臂围 cm<input id="m-arm" type="number" inputmode="decimal" step="0.5" placeholder="32"></label>
+        <label>体重 kg<input id="m-weight" type="number" inputmode="decimal" step="0.1" placeholder="77.5"></label>
+        <label>握力 kg<input id="m-grip" type="number" inputmode="decimal" step="0.5" placeholder="—"></label>
+      </div>
+      <button class="btn dark" id="m-save" type="button">记录本月</button>
+      <div class="tbl" id="measures"></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>备份与同步</summary>
+    <div class="body">
+      <p class="empty" id="synchelp"></p>
+      <p class="empty">记录只存在这个浏览器里，换设备请用同步码搬。</p>
+      <div class="row">
+        <button class="btn ghost" id="exp" type="button" style="height:40px">复制同步码</button>
+        <button class="btn ghost" id="exptxt" type="button" style="height:40px">复制文字版</button>
+      </div>
+      <textarea id="imp" rows="3" placeholder="把另一台设备的同步码粘贴到这里"></textarea>
+      <button class="btn dark" id="impbtn" type="button">导入并合并</button>
+      <div class="empty" id="syncmsg"></div>
+      <div class="row"><button class="btn ghost" id="csv" type="button" style="height:40px">导出表格（CSV）</button><button class="btn ghost" id="backup" type="button" style="height:40px">备份成文件</button><button class="btn ghost" id="restore" type="button" style="height:40px">从文件恢复</button><input id="restore-file" type="file" accept="application/json,.json" hidden></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>历史</summary>
+    <div class="body"><div class="hist" id="history"></div></div>
+  </details>
+</div>
+
+<div class="bar">
+  <div class="bar-in">
+    <button class="btn ghost" id="clear" type="button">清空</button>
+    <button class="btn primary" id="save" type="button">保存今天</button>
+    <span class="saved" id="savedNote" hidden>已保存</span>
+  </div>
+</div>
+
+<script>
+(function(){
+  // ---------- plan ----------
+  // inc: 5 = +5kg, 2.5 = +2.5kg, 0 = "加一档"   u: how to read the weight   grp: superset pair label
+  const U = {bar:"杠总重", db:"单只", mach:"器械", load:"负重", plate:"只算加的片", sec:"填每组坚持的秒数", side:"填每侧做的次数", reps:"填每组做的次数", min:"填做了几分钟"};
+  const DAYS = [
+    {id:"lowerA", name:"下A", title:"下肢 A + 核心", ex:[
+      {id:"squat",   name:"哈克深蹲", t:"4×6-8", inc:5, u:"plate"},
+      {id:"legcurl", name:"器械腿弯举", t:"3×10-12", inc:0, u:"mach"},
+      {id:"lunge",   name:"箭步蹲（徒手填 0）", t:"3×10/腿", inc:0, u:"db"},
+      {id:"hyper",   name:"山羊挺身（徒手填 0）", t:"3×12", inc:0, u:"load"},
+      {id:"plank",   name:"平板支撑", t:"3 组", inc:0, u:"sec", m:"秒", up:"每组加 5 秒，到 60 秒为止"},
+      {id:"deadbug", name:"死虫", t:"3 组 · 目标 8-10/侧", inc:0, u:"side", m:"次", up:"每侧加 1-2 次"},
+      {id:"cardio",  name:"有氧：单车 / 椭圆机（腿日放轻松）", t:"30 分钟 · 能说整句话的强度", inc:0, u:"min", m:"分钟", up:"保持 30 分钟，不用加量"}]},
+    {id:"upperA", name:"上A", title:"上肢 A · 背 + 手臂", ex:[
+      {id:"row",     name:"绳索坐姿划船", t:"4-5×8-10", inc:0, u:"mach"},
+      {id:"bench",   name:"器械卧推（挂片式）", t:"3-4×6-8", inc:5, u:"plate"},
+      {id:"npd",     name:"对握高位下拉", t:"4×10-12", inc:0, u:"mach"},
+      {id:"latr",    name:"站姿哑铃侧平举", t:"3×12-15", inc:0, u:"db"},
+      {id:"ss1a",    name:"绳索下压", t:"4×10-12", inc:0, u:"mach", grp:"超级组 ①"},
+      {id:"ss1b",    name:"杠铃弯举", t:"4×10-12", inc:2.5, u:"bar", grp:"超级组 ①"},
+      {id:"crunch",  name:"绳索卷腹", t:"3×12-15", inc:0, u:"mach"},
+      {id:"cardio",  name:"有氧：坡度走 / 椭圆机", t:"30 分钟 · 能说整句话的强度", inc:0, u:"min", m:"分钟", up:"保持 30 分钟，不用加量"}]},
+    {id:"lowerB", name:"下B", title:"下肢 B + 核心", ex:[
+      {id:"legcurl", name:"器械腿弯举", t:"4×8-12", inc:0, u:"mach"},
+      {id:"squat",   name:"哈克深蹲（轻 10-15%）", t:"3×8-10", inc:5, u:"plate"},
+      {id:"hyper",   name:"山羊挺身（徒手填 0）", t:"3×12-15", inc:0, u:"load"},
+      {id:"hold",    name:"单手提哑铃站立", t:"3 组/侧 × 30 秒", inc:0, u:"db"},
+      {id:"sideplank", name:"侧平板", t:"3 组/侧", inc:0, u:"sec", m:"秒", up:"每组加 5 秒，到 45 秒为止"},
+      {id:"birddog", name:"鸟狗式", t:"3 组 · 目标 8/侧", inc:0, u:"side", m:"次", up:"每个停 3-5 秒，不用加次数"},
+      {id:"cardio",  name:"有氧：单车 / 椭圆机（腿日放轻松）", t:"30 分钟 · 能说整句话的强度", inc:0, u:"min", m:"分钟", up:"保持 30 分钟，不用加量"}]},
+    {id:"upperB", name:"上B", title:"上肢 B · 背 + 手臂", ex:[
+      {id:"wpd",     name:"宽握高位下拉 / 引体", t:"4-5×6-8", inc:0, u:"mach"},
+      {id:"tbar",    name:"T 杆划船", t:"4×8-10", inc:2.5, u:"plate"},
+      {id:"chestpress", name:"坐姿器械推胸", t:"3×8-10", inc:0, u:"mach"},
+      {id:"shpress", name:"器械肩推", t:"3×10-12", inc:0, u:"mach", grp:"超级组 ②"},
+      {id:"ss2b",    name:"哑铃侧平举", t:"3×12", inc:0, u:"db", grp:"超级组 ②"},
+      {id:"dbcurl",  name:"哑铃弯举", t:"4×10-12", inc:0, u:"db", grp:"超级组 ③"},
+      {id:"vpush",   name:"V 把下压", t:"4×10-12", inc:0, u:"mach", grp:"超级组 ③"},
+      {id:"legraise", name:"仰卧屈膝抬腿", t:"3 组 · 目标 10-15", inc:0, u:"reps", m:"次", up:"每组加 1-2 次"},
+      {id:"cardio",  name:"有氧：坡度走 / 椭圆机", t:"30 分钟 · 能说整句话的强度", inc:0, u:"min", m:"分钟", up:"保持 30 分钟，不用加量"}]},
+    {id:"func", name:"功能", title:"功能 + 核心（轻松日）", ex:[
+      {id:"goblet",  name:"高脚杯深蹲", t:"3×10-12", inc:0, u:"db"},
+      {id:"stepup",  name:"哑铃登阶（徒手填 0）", t:"3×10/腿", inc:0, u:"db"},
+      {id:"dbrow",   name:"单臂哑铃划船", t:"3×10-12/侧", inc:0, u:"db"},
+      {id:"facepull",name:"绳索面拉", t:"3×15", inc:0, u:"mach"},
+      {id:"pallof",  name:"绳索抗旋转推", t:"3×10/侧", inc:0, u:"mach"},
+      {id:"hang",    name:"悬挂", t:"2 组", inc:0, u:"sec", m:"秒", up:"每组加 5 秒，到 60 秒为止"},
+      {id:"cardio",  name:"有氧：坡度走 / 椭圆机", t:"30-40 分钟 · 能说整句话的强度", inc:0, u:"min", m:"分钟", up:"保持就好，不用加量"}]},
+    {id:"arms", name:"手臂", title:"可选加练 · 手臂 + 肩（不进轮换）", ex:[
+      {id:"cgb",     name:"窄距卧推",       t:"4×8-10",  inc:2.5, u:"bar"},
+      {id:"rpd",     name:"反手高位下拉",   t:"3×10-12", inc:0,   u:"mach"},
+      {id:"ss3a",    name:"V 把下压",       t:"3×12",    inc:0,   u:"mach", grp:"超级组 ③"},
+      {id:"ss3b",    name:"仰卧杠铃臂屈伸", t:"3×12",    inc:0,   u:"bar",  grp:"超级组 ③"},
+      {id:"ss4a",    name:"杠铃弯举",       t:"3×12",    inc:2.5, u:"bar",  grp:"超级组 ④"},
+      {id:"ss4b",    name:"俯身哑铃臂屈伸", t:"3×12",    inc:0,   u:"db",   grp:"超级组 ④"},
+      {id:"latr",    name:"站姿哑铃侧平举", t:"4×15",    inc:0,   u:"db"},
+      {id:"sapd",    name:"直臂下压",       t:"3×12",    inc:0,   u:"mach"},
+      {id:"pushup",  name:"俯卧撑",         t:"2×力竭",  inc:0,   u:"load"}]}
+  ];
+  const CYCLE = ["lowerA","upperA","lowerB","upperB"];
+  const WEEK = ["lowerA","upperA","func","lowerB","upperB"];   // Mon..Fri
+  const WD = ["周日","周一","周二","周三","周四","周五","周六"];
+  let plan = "w5";
+  try{ plan = localStorage.getItem("tl.plan") || "w5"; }catch(e){}
+  const todayW5 = () => { const d=new Date().getDay(); return (d>=1&&d<=5) ? WEEK[d-1] : null; };
+  const KEY_LIFTS = [["lowerA","squat","深蹲"],["lowerB","legcurl","腿弯举"],["upperA","bench","卧推"],["upperB","wpd","下拉"]];
+
+  // ---------- state ----------
+  const $ = id => document.getElementById(id);
+  let sessions = {};   // id -> {date, day, ex:{id:{w,ok}}, ts}
+  let measures = {};   // "YYYY-MM" -> {waist,arm,weight,grip,ts}
+  let current = plan==="w5" ? (todayW5()||WEEK[0]) : CYCLE[0];
+  let draft = {};
+
+  const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+  const monthStr = () => todayStr().slice(0,7);
+  $("today").textContent = todayStr();
+
+  // ---------- 所有训练数据只保存在本机浏览器 ----------
+  function readLocal(){ try{ return {s:JSON.parse(localStorage.getItem("tl.sessions")||"{}"), m:JSON.parse(localStorage.getItem("tl.measures")||"{}")}; }catch(e){ return {s:{},m:{}}; } }
+  function writeLocal(){ try{ localStorage.setItem("tl.sessions",JSON.stringify(sessions)); localStorage.setItem("tl.measures",JSON.stringify(measures)); }catch(e){} }
+  function newer(a,b){ return !b || (a.ts||0)>(b.ts||0); }
+  function mergeInto(target, src){ let n=0; Object.keys(src).forEach(id=>{ if(newer(src[id],target[id])){ target[id]=src[id]; n++; } }); return n; }
+
+  const loc=readLocal(); sessions=loc.s; measures=loc.m;
+  renderAll();
+  setStatus("记录只存在这个浏览器里，换设备请用同步码搬。");
+
+  function saveSession(id,doc){ sessions[id]=doc; writeLocal(); }
+  function saveMeasure(id,doc){ measures[id]=doc; writeLocal(); }
+
+  $("synchelp").textContent="记录只保存在当前浏览器。换设备前复制同步码，再在另一台设备粘贴并导入合并。";
+
+  function setStatus(t, warn){ const s=$("status"); s.textContent=t; s.className="status"+(warn?" warn":""); }
+
+  // ---------- helpers ----------
+  function lastFor(dayId, exId){
+    const list = Object.values(sessions).filter(s=>s.day===dayId && s.ex && s.ex[exId] && s.ex[exId].w!=null)
+      .sort((a,b)=> (b.date||"").localeCompare(a.date||""));
+    return list[0] ? {date:list[0].date, ...list[0].ex[exId]} : null;
+  }
+  function lastSession(){ return Object.values(sessions).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0]||null; }
+  function nextDay(){
+    if(plan==="w5") return todayW5();
+    const ls=Object.values(sessions).filter(s=>CYCLE.includes(s.day)).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
+    if(!ls) return CYCLE[0]; const i=CYCLE.indexOf(ls.day); return CYCLE[(i+1)%CYCLE.length];
+  }
+  function incText(ex, last){
+    if(!last||!last.ok) return "";
+    if(ex.up) return ex.up;
+    if(ex.inc===0) return "加一档";
+    return "试 "+(Number(last.w)+ex.inc)+" kg";
+  }
+
+  // ---------- render ----------
+  function renderAll(){ renderPlan(); renderTabs(); renderList(); renderProgress(); renderMeasures(); renderHistory(); }
+
+  function renderPlan(){
+    const el=$("plan"); el.innerHTML="";
+    [["w5","一周五练（周一到周五）"],["alt","练一休一"]].forEach(([id,label])=>{
+      const b=document.createElement("button"); b.type="button"; b.id="plan-"+id; b.textContent=label;
+      b.setAttribute("aria-pressed", String(plan===id));
+      b.onclick=()=>{ if(plan===id) return; plan=id; try{localStorage.setItem("tl.plan",id);}catch(e){}
+        current = plan==="w5" ? (todayW5()||WEEK[0]) : nextDay(); draft={}; loadDraftFromToday(); renderPlan(); renderTabs(); renderList(); };
+      el.appendChild(b);
+    });
+  }
+  function tabDays(){
+    const ids = plan==="w5" ? WEEK.concat(["arms"]) : CYCLE.concat(["arms"]);
+    return ids.map(id=>DAYS.find(d=>d.id===id));
+  }
+  function tabName(d){ const i=WEEK.indexOf(d.id); return (plan==="w5" && i>=0) ? WD[i+1]+" "+d.name : d.name; }
+  function renderTabs(){
+    const nd=nextDay(); const t=$("tabs"); t.innerHTML="";
+    if(!tabDays().some(d=>d.id===current)) current=tabDays()[0].id;
+    tabDays().forEach(d=>{
+      const b=document.createElement("button"); b.className="tab"+(d.id===nd?" next":""); b.type="button";
+      b.setAttribute("role","tab"); b.setAttribute("aria-selected", String(d.id===current)); b.textContent=tabName(d);
+      b.onclick=()=>{ current=d.id; draft={}; loadDraftFromToday(); renderTabs(); renderList(); };
+      t.appendChild(b);
+    });
+  }
+  function loadDraftFromToday(){ const s=sessions[todayStr()+"-"+current]; if(s&&s.ex){ draft=JSON.parse(JSON.stringify(s.ex)); } }
+
+  function renderList(){
+    const day=DAYS.find(d=>d.id===current); const nd=nextDay(); const ls=lastSession();
+    if(plan==="w5"){
+      const wd=WD[new Date().getDay()];
+      $("hint").innerHTML = "<span><b>"+day.title+"</b></span><span>"+(nd ? "今天"+wd+"，练 <b>"+DAYS.find(d=>d.id===nd).name+"</b>" : "今天"+wd+"，休息：走够 8000 步，做做拉伸")+"</span>";
+    } else $("hint").innerHTML = "<span><b>"+day.title+"</b></span><span>"+
+      (ls ? "上次 "+ls.date.slice(5)+" 练了 "+(DAYS.find(d=>d.id===ls.day)||{}).name+"，今天轮到 <b>"+(DAYS.find(d=>d.id===nd)||{}).name+"</b>" : "还没有记录，从 <b>下A</b> 开始")+"</span>";
+    const list=$("list"); list.innerHTML=""; let lastGrp=null;
+    day.ex.forEach(ex=>{
+      if(ex.grp && ex.grp!==lastGrp){ const g=document.createElement("div"); g.className="grp"; g.textContent=ex.grp+" · 两个动作交替做，中间不休息"; list.appendChild(g); }
+      lastGrp=ex.grp||null;
+      const last=lastFor(current,ex.id); const d=draft[ex.id]||{};
+      const row=document.createElement("div"); row.className="ex"+(ex.grp?" paired":"");
+      const up=incText(ex,last);
+      row.innerHTML =
+        '<div class="name">'+ex.name+'<span class="target">'+ex.t+' · <span class="u">'+U[ex.u]+'</span></span></div>'+
+        '<div class="last">'+(last ? '上次 <b>'+last.w+'</b> '+(ex.m||'kg')+(last.ok?' ✓':'')+(up?' · <span class="up">'+up+'</span>':'') : '还没记录')+'</div>'+
+        '<div class="ctl"><div class="kg"><input type="number" inputmode="decimal" step="0.5" min="0" id="w-'+current+'-'+ex.id+'" placeholder="'+(last?last.w:'0')+'"><span>'+(ex.m||'kg')+'</span></div>'+
+        '<button type="button" class="chk" id="ok-'+current+'-'+ex.id+'" aria-pressed="false">达标</button></div>';
+      list.appendChild(row);
+      const inp=row.querySelector("input"), chk=row.querySelector(".chk");
+      if(d.w!=null) inp.value=d.w;
+      chk.setAttribute("aria-pressed", String(!!d.ok));
+      inp.oninput=()=>{ draft[ex.id]=draft[ex.id]||{}; draft[ex.id].w = inp.value===""?null:Number(inp.value); };
+      chk.onclick=()=>{ draft[ex.id]=draft[ex.id]||{}; draft[ex.id].ok=!draft[ex.id].ok; chk.setAttribute("aria-pressed",String(draft[ex.id].ok)); };
+    });
+  }
+
+  function renderProgress(){
+    const el=$("progress");
+    const rows=KEY_LIFTS.map(([day,ex,name])=>{
+      const vals=Object.values(sessions).filter(s=>s.day===day&&s.ex&&s.ex[ex]&&s.ex[ex].w!=null)
+        .sort((a,b)=>(a.date||"").localeCompare(b.date||"")).slice(-6).map(s=>s.ex[ex].w);
+      return {name, vals};
+    });
+    if(!rows.some(r=>r.vals.length)){ el.innerHTML='<p class="empty">保存几次训练后，这里会显示深蹲、硬拉、卧推、下拉最近 6 次的重量。</p>'; return; }
+    let h='<table><tr><th>动作</th><th>最近 6 次 (kg)</th><th>涨幅</th></tr>';
+    rows.forEach(r=>{ const ws=r.vals; const delta=ws.length>1?(ws[ws.length-1]-ws[0]):0;
+      h+='<tr><td>'+r.name+'</td><td class="v">'+(ws.length?ws.join(" → "):"—")+'</td><td class="v">'+(ws.length>1?(delta>=0?"+":"")+delta:"—")+'</td></tr>'; });
+    el.innerHTML=h+'</table>';
+  }
+
+  function renderMeasures(){
+    const el=$("measures"); const m=measures[monthStr()];
+    if(m){ if(m.waist!=null)$("m-waist").value=m.waist; if(m.arm!=null)$("m-arm").value=m.arm; if(m.weight!=null)$("m-weight").value=m.weight; if(m.grip!=null)$("m-grip").value=m.grip; }
+    const keys=Object.keys(measures).sort().reverse().slice(0,12);
+    if(!keys.length){ el.innerHTML='<p class="empty">目标：腰围 3 个月内 &lt; 90，半年 &lt; 85；臂围 33-34；握力 ≥ 42。</p>'; return; }
+    let h='<table><tr><th>月份</th><th>腰围</th><th>臂围</th><th>体重</th><th>握力</th></tr>';
+    keys.forEach(k=>{ const x=measures[k]; h+='<tr><td>'+k+'</td><td class="v">'+(x.waist??"—")+'</td><td class="v">'+(x.arm??"—")+'</td><td class="v">'+(x.weight??"—")+'</td><td class="v">'+(x.grip??"—")+'</td></tr>'; });
+    el.innerHTML=h+'</table>';
+  }
+
+  function renderHistory(){
+    const el=$("history"); el.innerHTML="";
+    const list=Object.values(sessions).sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,30);
+    if(!list.length){ el.innerHTML='<p class="empty">还没有记录。</p>'; return; }
+    list.forEach(s=>{
+      const day=DAYS.find(d=>d.id===s.day)||{name:s.day,ex:[]};
+      const parts=day.ex.filter(e=>s.ex&&s.ex[e.id]&&s.ex[e.id].w!=null).map(e=>e.name.replace(/（.*）| \/ .*/g,"").slice(0,5)+" "+s.ex[e.id].w);
+      const r=document.createElement("div"); r.className="hrow";
+      r.innerHTML='<span class="d">'+(s.date||"").slice(5)+'</span><span class="n">'+day.name+'</span><span class="s">'+parts.join(" · ")+'</span>';
+      el.appendChild(r);
+    });
+  }
+
+  // ---------- actions ----------
+  let saving=false;
+  $("save").onclick=()=>{
+    if(saving) return;
+    const ex={}; let any=false;
+    Object.keys(draft).forEach(k=>{ const d=draft[k]; if(d&&(d.w!=null||d.ok)){ ex[k]={w:d.w??null, ok:!!d.ok}; any=true; } });
+    if(!any){ setStatus("先填一个重量再保存"); return; }
+    saving=true; $("save").disabled=true;
+    const id=todayStr()+"-"+current;
+    const doc={date:todayStr(), day:current, ex, ts:Date.now()};
+    try{ saveSession(id,doc); $("savedNote").hidden=false; setTimeout(()=>{$("savedNote").hidden=true;},2000); }
+    catch(e){ setStatus("保存失败，请检查浏览器存储空间。", true); }
+    renderAll();
+    saving=false; $("save").disabled=false;
+  };
+  $("clear").onclick=()=>{ draft={}; renderList(); };
+
+  $("m-save").onclick=()=>{
+    const v=id=>{ const x=$(id).value; return x===""?null:Number(x); };
+    const doc={month:monthStr(), waist:v("m-waist"), arm:v("m-arm"), weight:v("m-weight"), grip:v("m-grip"), ts:Date.now()};
+    try{ saveMeasure(monthStr(),doc); renderMeasures(); $("syncmsg").textContent=""; }
+    catch(e){ setStatus("保存失败，请检查浏览器存储空间", true); renderMeasures(); }
+  };
+
+  // ---------- sync code ----------
+  const enc=s=>btoa(unescape(encodeURIComponent(s))), dec=s=>decodeURIComponent(escape(atob(s)));
+  function copyText(t, okMsg){
+    const done=()=>{ $("syncmsg").textContent=okMsg; };
+    const fallback=()=>{ const ta=$("imp"); ta.value=t; ta.focus(); ta.select(); $("syncmsg").textContent="已放到下面的框里，长按全选复制"; };
+    try{ navigator.clipboard.writeText(t).then(done, fallback); }catch(e){ fallback(); }
+  }
+  $("exp").onclick=()=>{ copyText("TL1:"+enc(JSON.stringify({s:sessions,m:measures})), "同步码已复制"); };
+  $("exptxt").onclick=()=>{
+    const lines=Object.values(sessions).sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(s=>{
+      const day=DAYS.find(d=>d.id===s.day)||{name:s.day,ex:[]};
+      return s.date+" "+day.name+"："+day.ex.filter(e=>s.ex&&s.ex[e.id]&&s.ex[e.id].w!=null).map(e=>e.name+" "+s.ex[e.id].w+(s.ex[e.id].ok?"✓":"")).join("，");
+    });
+    Object.keys(measures).sort().forEach(k=>{ const x=measures[k]; lines.push(k+" 体围：腰"+(x.waist??"—")+" 臂"+(x.arm??"—")+" 体重"+(x.weight??"—")+" 握力"+(x.grip??"—")); });
+    copyText(lines.join("\n")||"还没有记录", "文字版已复制");
+  };
+  $("impbtn").onclick=async()=>{
+    const raw=$("imp").value.trim(); if(!raw.startsWith("TL1:")){ $("syncmsg").textContent="这不是同步码（应该以 TL1: 开头）"; return; }
+    let data; try{ data=JSON.parse(dec(raw.slice(4))); }catch(e){ $("syncmsg").textContent="同步码损坏，重新复制一次"; return; }
+    let n=0;
+    for(const id of Object.keys(data.s||{})){ if(newer(data.s[id],sessions[id])){ sessions[id]=data.s[id]; n++; } }
+    for(const id of Object.keys(data.m||{})){ if(newer(data.m[id],measures[id])){ measures[id]=data.m[id]; n++; } }
+    writeLocal(); $("imp").value=""; $("syncmsg").textContent="已导入并合并 "+n+" 条记录"; renderAll();
+  };
+
+  function download(name,data,type){ const a=document.createElement("a"),u=URL.createObjectURL(new Blob([data],{type})); a.href=u; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(u),1000); }
+  $("backup").onclick=()=>download("训练记录备份-"+todayStr()+".json",JSON.stringify({version:1,sessions,measures},null,2),"application/json");
+  $("restore").onclick=()=>$("restore-file").click();
+  $("restore-file").onchange=async e=>{ try{ const x=JSON.parse(await e.target.files[0].text()); if(!x.sessions||!x.measures) throw Error(); mergeInto(sessions,x.sessions); mergeInto(measures,x.measures); writeLocal(); renderAll(); $("syncmsg").textContent="备份已合并恢复"; }catch(err){ $("syncmsg").textContent="文件无效，请选择训练记录 JSON 备份。"; } e.target.value=""; };
+  $("csv").onclick=()=>{ const rows=[["日期","训练日","动作","目标","数值","达标"]]; Object.values(sessions).forEach(s=>{ const day=DAYS.find(d=>d.id===s.day); (day?.ex||[]).forEach(ex=>{ const v=s.ex?.[ex.id]; if(v&&v.w!=null) rows.push([s.date,day.name,ex.name,ex.t,v.w,v.ok?"是":"否"]); }); }); Object.keys(measures).sort().forEach(k=>{ const m=measures[k]; rows.push([k,"体围","腰围 / 臂围 / 体重 / 握力","",[m.waist,m.arm,m.weight,m.grip].join(" / "),""]); }); const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\r\n"); download("训练记录-"+todayStr()+".csv",csv,"text/csv;charset=utf-8"); };
+  loadDraftFromToday(); renderList();
+})();
+</script>
+
+</body></html>
