@@ -98,6 +98,13 @@ td.v{font-family:var(--mono);font-weight:600}
   font-family:var(--mono);font-size:15px;font-weight:600;text-align:center;padding:0 6px}
 textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);padding:8px;font-family:var(--mono);font-size:12px;resize:vertical}
 .row{display:flex;gap:8px;flex-wrap:wrap}
+.btn.ghost:disabled{opacity:.5;cursor:default}
+.gh{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.gh-t{font-weight:600}
+.gh input{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);
+  font-family:var(--mono);font-size:16px;padding:0 10px;min-width:0}
+.gh .rules a{color:var(--accent);word-break:break-all}
+.gh .rules li{overflow-wrap:anywhere}
 .hist{display:flex;flex-direction:column;gap:6px}
 .hrow{display:flex;justify-content:space-between;gap:8px;font-size:13px;border-bottom:1px solid var(--line);padding:6px 0}
 .hrow .d{font-family:var(--mono);color:var(--muted)}
@@ -249,6 +256,26 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
       <button class="btn dark" id="impbtn" type="button">导入并合并</button>
       <div class="empty" id="syncmsg"></div>
       <div class="row"><button class="btn ghost" id="csv" type="button" style="height:40px">导出表格（CSV）</button><button class="btn ghost" id="backup" type="button" style="height:40px">备份成文件</button><button class="btn ghost" id="restore" type="button" style="height:40px">从文件恢复</button><input id="restore-file" type="file" accept="application/json,.json" hidden></div>
+      <div class="gh" id="gh">
+        <div class="gh-t">自动上传到 GitHub</div>
+        <p class="empty" id="gh-state">没开启</p>
+        <input id="gh-token" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="把钥匙粘贴到这里" aria-label="GitHub 钥匙">
+        <div class="row">
+          <button class="btn dark" id="gh-on" type="button">保存钥匙并开启</button>
+          <button class="btn ghost" id="gh-off" type="button" style="height:40px">关闭并删除钥匙</button>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="gh-now" type="button" style="height:40px">现在上传一次</button>
+          <button class="btn ghost" id="gh-pull" type="button" style="height:40px">从云端取回</button>
+        </div>
+        <ul class="rules">
+          <li><b>开启后</b>：每次保存训练、记录体围、导入或恢复，都会自动存一份到你自己的私密仓库 training-data（文件 data.json）。上传不成功也不影响本机保存，下次保存会再传。</li>
+          <li><b>钥匙怎么来</b>：登录 GitHub，打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">https://github.com/settings/personal-access-tokens/new</a> 生成一把只管这一个仓库的钥匙。</li>
+          <li>生成时这样选：有效期（Expiration）选最长；仓库（Repository access）选 Only select repositories，再选 training-data；权限（Repository permissions）里把 Contents 选成 Read and write。别的都不用动。</li>
+          <li><b>钥匙只存在这台手机</b>的这个浏览器里，不会进同步码、导出表格和备份文件。换一台设备要在那台上再填一次。</li>
+          <li>钥匙丢了或怀疑泄露：去 GitHub 同一个设置页把它作废，重新生成一把再填。点「关闭并删除钥匙」就停止上传，并把钥匙从这台设备删掉。</li>
+        </ul>
+      </div>
     </div>
   </details>
 
@@ -355,8 +382,8 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
   renderAll();
   setStatus("记录只存在这个浏览器里，换设备请用同步码搬。");
 
-  function saveSession(id,doc){ sessions[id]=doc; writeLocal(); }
-  function saveMeasure(id,doc){ measures[id]=doc; writeLocal(); }
+  function saveSession(id,doc){ sessions[id]=doc; writeLocal(); ghAuto(); }
+  function saveMeasure(id,doc){ measures[id]=doc; writeLocal(); ghAuto(); }
 
   $("synchelp").textContent="记录只保存在当前浏览器。换设备前复制同步码，再在另一台设备粘贴并导入合并。";
 
@@ -522,14 +549,110 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
     let n=0;
     for(const id of Object.keys(data.s||{})){ if(newer(data.s[id],sessions[id])){ sessions[id]=data.s[id]; n++; } }
     for(const id of Object.keys(data.m||{})){ if(newer(data.m[id],measures[id])){ measures[id]=data.m[id]; n++; } }
-    writeLocal(); $("imp").value=""; $("syncmsg").textContent="已导入并合并 "+n+" 条记录"; renderAll();
+    writeLocal(); $("imp").value=""; $("syncmsg").textContent="已导入并合并 "+n+" 条记录"; renderAll(); ghAuto();
   };
 
   function download(name,data,type){ const a=document.createElement("a"),u=URL.createObjectURL(new Blob([data],{type})); a.href=u; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(u),1000); }
   $("backup").onclick=()=>download("训练记录备份-"+todayStr()+".json",JSON.stringify({version:1,sessions,measures},null,2),"application/json");
   $("restore").onclick=()=>$("restore-file").click();
-  $("restore-file").onchange=async e=>{ try{ const x=JSON.parse(await e.target.files[0].text()); if(!x.sessions||!x.measures) throw Error(); mergeInto(sessions,x.sessions); mergeInto(measures,x.measures); writeLocal(); renderAll(); $("syncmsg").textContent="备份已合并恢复"; }catch(err){ $("syncmsg").textContent="文件无效，请选择训练记录 JSON 备份。"; } e.target.value=""; };
+  $("restore-file").onchange=async e=>{ try{ const x=JSON.parse(await e.target.files[0].text()); if(!x.sessions||!x.measures) throw Error(); mergeInto(sessions,x.sessions); mergeInto(measures,x.measures); writeLocal(); renderAll(); $("syncmsg").textContent="备份已合并恢复"; ghAuto(); }catch(err){ $("syncmsg").textContent="文件无效，请选择训练记录 JSON 备份。"; } e.target.value=""; };
   $("csv").onclick=()=>{ const rows=[["日期","训练日","动作","目标","数值","达标"]]; Object.values(sessions).forEach(s=>{ const day=DAYS.find(d=>d.id===s.day); (day?.ex||[]).forEach(ex=>{ const v=s.ex?.[ex.id]; if(v&&v.w!=null) rows.push([s.date,day.name,ex.name,ex.t,v.w,v.ok?"是":"否"]); }); }); Object.keys(measures).sort().forEach(k=>{ const m=measures[k]; rows.push([k,"体围","腰围 / 臂围 / 体重 / 握力","",[m.waist,m.arm,m.weight,m.grip].join(" / "),""]); }); const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\r\n"); download("训练记录-"+todayStr()+".csv",csv,"text/csv;charset=utf-8"); };
+
+  // ---------- 自动上传到 GitHub（钥匙只存本机 tl.ghtoken，不进同步码、导出和备份） ----------
+  const GH_REPO="yangpo2026/training-data", GH_FILE="data.json";
+  const GH_API="https://api.github.com/repos/"+GH_REPO+"/contents/"+GH_FILE;
+  function ghToken(){ try{ return localStorage.getItem("tl.ghtoken")||""; }catch(e){ return ""; } }
+  let ghInfo={}; try{ ghInfo=JSON.parse(localStorage.getItem("tl.ghinfo")||"{}")||{}; }catch(e){ ghInfo={}; }
+  function ghSaveInfo(){ try{ localStorage.setItem("tl.ghinfo",JSON.stringify(ghInfo)); }catch(e){} }
+  function ghErr(msg){ const e=new Error(msg); e.gh=true; return e; }
+  function ghReason(st){
+    if(st===401) return "钥匙不对或已过期（401）";
+    if(st===403) return "钥匙没有这个仓库的读写权限，或请求太频繁（403）";
+    if(st===404) return "找不到仓库，或钥匙没有这个仓库的权限（404）";
+    if(st===409||st===422) return "云端刚被别的设备改过，重试两回还是没对上（"+st+"）";
+    return "GitHub 返回 "+st;
+  }
+  function ghTime(ts){ const d=new Date(ts), p=n=>String(n).padStart(2,"0"); return p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes()); }
+  async function ghFetch(method, body){
+    const tok=ghToken(); if(!tok) throw ghErr("还没填钥匙");
+    const headers={"Authorization":"Bearer "+tok,"Accept":"application/vnd.github+json"};
+    if(body) headers["Content-Type"]="application/json";
+    try{ return await fetch(GH_API,{method,headers,body:body?JSON.stringify(body):undefined,cache:"no-store"}); }
+    catch(e){ throw ghErr("网络不通，没连上 GitHub"); }
+  }
+  async function ghGet(){
+    const r=await ghFetch("GET");
+    if(r.status===404) return {sha:null,data:null};
+    if(!r.ok) throw ghErr(ghReason(r.status));
+    let j; try{ j=await r.json(); }catch(e){ throw ghErr("云端返回的内容读不懂"); }
+    if(!j||!j.sha) throw ghErr("云端返回的内容读不懂");
+    const raw=String(j.content||"").replace(/\s/g,"");
+    if(!raw) return {sha:j.sha,data:null};
+    let data; try{ data=JSON.parse(dec(raw)); }catch(e){ throw ghErr("云端的 data.json 读不懂，没敢覆盖"); }
+    return {sha:j.sha,data};
+  }
+  function ghMergeMap(target,src){ let n=0; if(src&&typeof src==="object"&&!Array.isArray(src)) Object.keys(src).forEach(id=>{ const v=src[id]; if(v&&typeof v==="object"&&newer(v,target[id])){ target[id]=v; n++; } }); return n; }
+  function ghMerge(data){ if(!data||typeof data!=="object") return 0; const n=ghMergeMap(sessions,data.sessions)+ghMergeMap(measures,data.measures); if(n) writeLocal(); return n; }
+  function ghRefresh(){ if(!Object.keys(draft).length) loadDraftFromToday(); renderAll(); }
+  async function ghUploadOnce(){
+    for(let i=0;;i++){
+      const cur=await ghGet();
+      if(ghMerge(cur.data)) ghRefresh();
+      const body={message:"自动备份 "+todayStr(), content:enc(JSON.stringify({updated:new Date().toISOString(),sessions,measures,plan},null,1))};
+      if(cur.sha) body.sha=cur.sha;
+      const r=await ghFetch("PUT",body);
+      if(r.ok) return;
+      if((r.status===409||r.status===422)&&i<2) continue;
+      throw ghErr(ghReason(r.status));
+    }
+  }
+  let ghChain=Promise.resolve(), ghWaiting=false, ghBusy=false;
+  function ghRender(){
+    const on=!!ghToken(); let t="没开启";
+    if(on){
+      t="已开启";
+      if(ghBusy) t+="，正在连 GitHub…";
+      else{ t+=ghInfo.ok?"，上次上传 "+ghTime(ghInfo.ok):"，还没上传成功过"; if(ghInfo.err) t+="；上次失败（"+ghTime(ghInfo.errAt||Date.now())+"）："+ghInfo.err; }
+    }
+    $("gh-state").textContent=t;
+    $("gh-off").disabled=!on; $("gh-now").disabled=!on; $("gh-pull").disabled=!on;
+  }
+  function ghRun(job){
+    ghChain=ghChain.then(async()=>{
+      if(!ghToken()){ ghWaiting=false; return; }
+      ghBusy=true; ghRender();
+      try{ await job(); }
+      catch(e){ const why=(e&&e.gh)?e.message:"程序出错了"; ghInfo={ok:ghInfo.ok,err:why,errAt:Date.now()}; ghSaveInfo(); setStatus("本机已存好。连 GitHub 没成功："+why+"。下次保存会自动再传。",true); }
+      ghBusy=false; ghRender();
+    });
+    return ghChain;
+  }
+  // 排队：同一时间只跑一个；已经有一个在等的就不再加，等的那个会带上最新数据
+  function ghUpload(){
+    if(ghWaiting) return ghChain;
+    ghWaiting=true;
+    return ghRun(async()=>{ ghWaiting=false; await ghUploadOnce(); ghInfo={ok:Date.now()}; ghSaveInfo(); setStatus("已自动上传到 GitHub（"+ghTime(ghInfo.ok)+"）。"); });
+  }
+  function ghAuto(){ if(ghToken()) ghUpload(); }
+  $("gh-on").onclick=()=>{
+    const v=$("gh-token").value.trim();
+    if(!v){ setStatus(ghToken()?"已经开启了。要换钥匙就把新钥匙粘贴进框里再点。":"先把钥匙粘贴到框里。"); $("gh-token").focus(); return; }
+    try{ localStorage.setItem("tl.ghtoken",v); }catch(e){ setStatus("钥匙没存下来，请检查浏览器存储空间。",true); return; }
+    $("gh-token").value=""; ghInfo={}; ghSaveInfo(); ghRender(); ghUpload();
+  };
+  $("gh-off").onclick=()=>{
+    try{ localStorage.removeItem("tl.ghtoken"); localStorage.removeItem("tl.ghinfo"); }catch(e){}
+    $("gh-token").value=""; ghInfo={}; ghRender(); setStatus("已关闭自动上传，钥匙已从这台设备删除。");
+  };
+  $("gh-now").onclick=()=>{ ghUpload(); };
+  $("gh-pull").onclick=()=>{ ghRun(async()=>{
+    const cur=await ghGet();
+    if(!cur.data){ setStatus("云端还没有备份。"); return; }
+    const n=ghMerge(cur.data); ghRefresh(); ghInfo={ok:ghInfo.ok}; ghSaveInfo();
+    setStatus(n?"已从云端取回并合并 "+n+" 条记录。":"云端没有比本机更新的记录。");
+  }); };
+  ghRender();
+  if(ghToken()) setStatus("已开启自动上传：每次保存会自动存一份到 GitHub。");
   loadDraftFromToday(); renderList();
 })();
 </script>
