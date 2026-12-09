@@ -135,9 +135,9 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
         <li><b>安排</b>：周一 下A → 周二 上A → 周三 功能（轻松日）→ 周四 下B → 周五 上B，周六周日休息。同一部位隔 2-3 天才再练。</li>
         <li><b>每组留 2 个</b>：感觉还能再做 2 个就停，不做到力竭。连练五天，靠这条保证恢复和安全。</li>
         <li>组数写 4-5 或 3-4 的，五练版本一律做<b>少的</b>那个数。</li>
-        <li><b>有氧</b>：力量练完做 30 分钟，强度是微喘但能说整句话。坡度走（坡度 12-15，速度 4.5-5，不扶扶手，心率 130-145）、椭圆机、单车都行，不跑步、不做冲刺。腿日用单车或椭圆机放轻松。</li>
+        <li><b>有氧</b>：力量练完爬坡 45 分钟：坡度 15，速度 4.5 左右，按心率调，心率保持 130-145，不扶扶手。不跑步、不做冲刺。腿日觉得腿太累，可以把速度降一点。</li>
         <li><b>周三是恢复日</b>：重量选轻的，做完应该比来的时候更精神。</li>
-        <li><b>减量信号</b>：前一晚睡不到 6 小时、肠胃不舒服、或同一动作连续两次退步，当天有氧减到 15 分钟，力量每个动作少一组。</li>
+        <li><b>减量信号</b>：前一晚睡不到 6 小时、肠胃不舒服、或同一动作连续两次退步，当天有氧减到 20 分钟，力量每个动作少一组。</li>
         <li><b>停止信号</b>：关节或腰出现刺痛（不是肌肉酸）、头晕、胸闷，马上停。</li>
         <li>每 6 周一个轻松周：重量减 30%，组数减 1，有氧照常。</li>
         <li><b>减肚子</b>：没有只减肚子的动作，肚子是靠吃和总活动量减下去的。这套计划负责保住肌肉、多消耗热量；蛋白质吃够、主食减半、每天 8000 步负责把腰围降下来。只看每月 1 号的腰围。</li>
@@ -167,7 +167,8 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
         <li><b>杠总重</b>：杠铃动作填杠子加片的总重量（标准杠 20 kg）。史密斯机也按杠加片算，杠本身的重量各家不同，你用同一台就行。</li>
         <li><b>单只</b>：哑铃动作填一只哑铃的重量，不是两只加起来。</li>
         <li><b>器械</b>：填器械上插销对着的数字或片数。</li>
-        <li><b>负重</b>：山羊挺身、俯卧撑、引体徒手就填 0，抱片就填片的重量。</li>
+        <li><b>负重</b>：山羊凳仰卧抱片、臀桥、俯卧撑、引体徒手就填 0，抱片就填片的重量。</li>
+        <li><b>换训练日</b>：点到别的训练日时，这一天已经填的会自动保存，不会丢。</li>
         <li><b>核心动作</b>：平板支撑、侧平板填每组做了几次 10 秒；悬挂填每组坚持的秒数；死虫、鸟狗、抬腿填次数。格子右边的单位会变成「秒」或「次」。</li>
         <li><b>有氧</b>：填实际做了几分钟。</li>
         <li>超级组已经拆成两行，各填各的重量，左边有橙色竖条的就是一组的两个动作。</li>
@@ -203,7 +204,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
         <li><b>单手提哑铃站立</b>：原地站直，一只手提一只重哑铃，另一只手空着。身体不往哑铃那边歪，肩膀放平，收紧肚子，撑 30 秒换边。</li>
         <li><b>臀桥</b>：仰卧屈膝，脚踩实，用屁股把胯夹起来，到肩、胯、膝一条线，最高点停 2 秒。腰不往上顶，腰酸就把脚收近一点。</li>
         <li><b>仰卧屈膝抬腿</b>：仰卧，腰贴地，屈膝把膝盖抬向胸口，慢慢放下，脚不落地。腰顶起来就少放一点；还是贴不住，当天换成死虫。</li>
-        <li><b>山羊挺身</b>：起到身体成一条直线就停，不要往后仰过头。</li>
+        <li><b>山羊凳仰卧抱片</b>：脸朝上躺在山羊凳上，身体放平成一条直线，腰不往下塌。先静态撑住，再抱片慢慢左右转，用胸口带着转，幅度小一点。腰或屁股缝上面一酸就停。</li>
         <li>任何动作引起腰疼（不是肌肉酸）就停掉，换成幅度更小的做法。</li>
       </ul>
     </div>
@@ -302,13 +303,13 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
   const DAYS = [
     {id:"lowerA", name:"下A", title:"下肢 A + 核心", ex:[
       {id:"bridge",  name:"臀桥（热身后先做，徒手填 0）", t:"2×12 · 最高点停 2 秒", inc:0, u:"load", up:"保持就好，用屁股夹上去，不用腰顶"},
-      {id:"squat",   name:"哈克深蹲", t:"4×6-8", inc:5, u:"plate"},
-      {id:"legcurl", name:"器械腿弯举", t:"3×10-12", inc:0, u:"mach"},
+      {id:"squat",   name:"哈克深蹲（背靠靠垫、脸朝外）", t:"4×6-8", inc:5, u:"plate"},
+      {id:"legcurl", name:"坐姿腿弯举（坐着的那种）", t:"3×10-12", inc:0, u:"mach"},
       {id:"lunge",   name:"箭步蹲（徒手填 0）", t:"3×10/腿", inc:0, u:"db"},
-      {id:"hyper",   name:"山羊挺身（徒手填 0）", t:"3×12", inc:0, u:"load"},
+      {id:"supine",  name:"山羊凳仰卧抱片：静态撑 + 左右（徒手填 0）", t:"3 组", inc:0, u:"load", up:"先不加片，腰不酸再加"},
       {id:"plank10", name:"平板支撑（撑 10 秒、歇 3 秒）", t:"3 组 × 6 次", inc:0, u:"x10", m:"次", up:"不加时间，看是不是肚子先累、腰不先累"},
       {id:"deadbug", name:"死虫", t:"3 组 · 目标 8-10/侧", inc:0, u:"side", m:"次", up:"每侧加 1-2 次"},
-      {id:"cardio",  name:"有氧：单车 / 椭圆机（腿日放轻松）", t:"30 分钟 · 能说整句话的强度", inc:0, u:"min", m:"分钟", up:"保持 30 分钟，不用加量"},
+      {id:"cardio",  name:"有氧：爬坡（坡度 15，速度 4.5 左右按心率调，不扶扶手）", t:"45 分钟 · 心率 130-145", inc:0, u:"min", m:"分钟", up:"保持 45 分钟，不用加量"},
       {id:"stretch", name:"练后拉伸：大腿后面", t:"每条腿 30 秒 × 2 · 仰躺抬腿拉", inc:0, u:"min", m:"分钟", up:"保持就好"}]},
     {id:"upperA", name:"上A", title:"上肢 A · 背 + 手臂", ex:[
       {id:"facepull",name:"绳索面拉（热身，轻重量）", t:"2×15", inc:0, u:"mach", up:"保持轻重量，不用加"},
@@ -320,17 +321,17 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
       {id:"ss1b",    name:"杠铃弯举", t:"4×10-12", inc:2.5, u:"bar", grp:"超级组 ①"},
       {id:"deadbug", name:"死虫", t:"3 组 · 目标 8-10/侧", inc:0, u:"side", m:"次", up:"每侧加 1-2 次"},
       {id:"hang",    name:"悬挂", t:"3 组 · 挂到快握不住", inc:0, u:"sec", m:"秒", up:"每组加 5 秒，先到 30 秒，再到 60 秒"},
-      {id:"cardio",  name:"有氧：坡度走（坡度 12-15，不扶扶手）/ 椭圆机", t:"30 分钟 · 心率 130-145", inc:0, u:"min", m:"分钟", up:"保持 30 分钟，不用加量"},
+      {id:"cardio",  name:"有氧：爬坡（坡度 15，速度 4.5 左右按心率调，不扶扶手）", t:"45 分钟 · 心率 130-145", inc:0, u:"min", m:"分钟", up:"保持 45 分钟，不用加量"},
       {id:"stretch", name:"练后拉伸：肩 + 大腿后面", t:"3 分钟", inc:0, u:"min", m:"分钟", up:"保持就好"}]},
     {id:"lowerB", name:"下B", title:"下肢 B + 核心", ex:[
       {id:"bridge",  name:"臀桥（热身后先做，徒手填 0）", t:"2×12 · 最高点停 2 秒", inc:0, u:"load", up:"保持就好，用屁股夹上去，不用腰顶"},
-      {id:"legcurl", name:"器械腿弯举", t:"4×8-12", inc:0, u:"mach"},
-      {id:"squat",   name:"哈克深蹲（轻 10-15%）", t:"3×8-10", inc:5, u:"plate"},
-      {id:"hyper",   name:"山羊挺身（徒手填 0）", t:"3×12-15", inc:0, u:"load"},
+      {id:"legcurl", name:"坐姿腿弯举（坐着的那种）", t:"4×8-12", inc:0, u:"mach"},
+      {id:"squat",   name:"哈克深蹲（背靠靠垫、脸朝外，轻 10-15%）", t:"3×8-10", inc:5, u:"plate"},
+      {id:"supine",  name:"山羊凳仰卧抱片：静态撑 + 左右（徒手填 0）", t:"3 组", inc:0, u:"load", up:"先不加片，腰不酸再加"},
       {id:"hold",    name:"单手提哑铃站立", t:"3 组/侧 × 30 秒", inc:0, u:"db"},
       {id:"sideplank10", name:"侧平板（撑 10 秒、歇 3 秒）", t:"3 组/侧 × 5 次", inc:0, u:"x10", m:"次", up:"不加时间，看是不是肚子先累、腰不先累"},
       {id:"birddog", name:"鸟狗式", t:"3 组 · 目标 8/侧", inc:0, u:"side", m:"次", up:"每个停 3-5 秒，不用加次数"},
-      {id:"cardio",  name:"有氧：单车 / 椭圆机（腿日放轻松）", t:"30 分钟 · 能说整句话的强度", inc:0, u:"min", m:"分钟", up:"保持 30 分钟，不用加量"},
+      {id:"cardio",  name:"有氧：爬坡（坡度 15，速度 4.5 左右按心率调，不扶扶手）", t:"45 分钟 · 心率 130-145", inc:0, u:"min", m:"分钟", up:"保持 45 分钟，不用加量"},
       {id:"stretch", name:"练后拉伸：大腿后面", t:"每条腿 30 秒 × 2 · 仰躺抬腿拉", inc:0, u:"min", m:"分钟", up:"保持就好"}]},
     {id:"upperB", name:"上B", title:"上肢 B · 背 + 手臂", ex:[
       {id:"facepull",name:"绳索面拉（热身，轻重量）", t:"2×15", inc:0, u:"mach", up:"保持轻重量，不用加"},
@@ -343,7 +344,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
       {id:"vpush",   name:"V 把下压", t:"4×10-12", inc:0, u:"mach", grp:"超级组 ③"},
       {id:"legraise", name:"仰卧屈膝抬腿（腰离地就换死虫）", t:"3 组 · 目标 10-15", inc:0, u:"reps", m:"次", up:"每组加 1-2 次"},
       {id:"hang",    name:"悬挂", t:"3 组 · 挂到快握不住", inc:0, u:"sec", m:"秒", up:"每组加 5 秒，先到 30 秒，再到 60 秒"},
-      {id:"cardio",  name:"有氧：坡度走（坡度 12-15，不扶扶手）/ 椭圆机", t:"30 分钟 · 心率 130-145", inc:0, u:"min", m:"分钟", up:"保持 30 分钟，不用加量"},
+      {id:"cardio",  name:"有氧：爬坡（坡度 15，速度 4.5 左右按心率调，不扶扶手）", t:"45 分钟 · 心率 130-145", inc:0, u:"min", m:"分钟", up:"保持 45 分钟，不用加量"},
       {id:"stretch", name:"练后拉伸：肩 + 大腿后面", t:"3 分钟", inc:0, u:"min", m:"分钟", up:"保持就好"}]},
     {id:"func", name:"功能", title:"功能 + 核心（轻松日）", ex:[
       {id:"goblet",  name:"高脚杯深蹲", t:"3×10-12", inc:0, u:"db"},
@@ -352,7 +353,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
       {id:"facepull",name:"绳索面拉", t:"3×15", inc:0, u:"mach"},
       {id:"pallof",  name:"绳索抗旋转推", t:"3×10/侧", inc:0, u:"mach"},
       {id:"hang",    name:"悬挂", t:"2 组", inc:0, u:"sec", m:"秒", up:"每组加 5 秒，到 60 秒为止"},
-      {id:"cardio",  name:"有氧：坡度走（坡度 12-15，不扶扶手）/ 椭圆机", t:"30-40 分钟 · 心率 130-145", inc:0, u:"min", m:"分钟", up:"保持就好，不用加量"},
+      {id:"cardio",  name:"有氧：爬坡（坡度 15，速度 4.5 左右按心率调，不扶扶手）", t:"45 分钟 · 心率 130-145", inc:0, u:"min", m:"分钟", up:"保持 45 分钟，不用加量"},
       {id:"stretch", name:"练后拉伸：大腿后面", t:"每条腿 30 秒 × 2 · 仰躺抬腿拉", inc:0, u:"min", m:"分钟", up:"保持就好"}]},
     {id:"arms", name:"手臂", title:"可选加练 · 手臂 + 肩（不进轮换）", ex:[
       {id:"cgb",     name:"窄距卧推",       t:"4×8-10",  inc:2.5, u:"bar"},
@@ -428,7 +429,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
     [["w5","一周五练（周一到周五）"],["alt","练一休一"]].forEach(([id,label])=>{
       const b=document.createElement("button"); b.type="button"; b.id="plan-"+id; b.textContent=label;
       b.setAttribute("aria-pressed", String(plan===id));
-      b.onclick=()=>{ if(plan===id) return; plan=id; try{localStorage.setItem("tl.plan",id);}catch(e){}
+      b.onclick=()=>{ if(plan===id) return; try{ commitDraft(); }catch(e){} plan=id; try{localStorage.setItem("tl.plan",id);}catch(e){}
         current = plan==="w5" ? (todayW5()||WEEK[0]) : nextDay(); draft={}; loadDraftFromToday(); renderPlan(); renderTabs(); renderList(); };
       el.appendChild(b);
     });
@@ -444,7 +445,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
     tabDays().forEach(d=>{
       const b=document.createElement("button"); b.className="tab"+(d.id===nd?" next":""); b.type="button";
       b.setAttribute("role","tab"); b.setAttribute("aria-selected", String(d.id===current)); b.textContent=tabName(d);
-      b.onclick=()=>{ current=d.id; draft={}; loadDraftFromToday(); renderTabs(); renderList(); };
+      b.onclick=()=>{ try{ commitDraft(); }catch(e){} current=d.id; draft={}; loadDraftFromToday(); renderTabs(); renderList(); };
       t.appendChild(b);
     });
   }
@@ -513,6 +514,15 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
       r.innerHTML='<span class="d">'+(s.date||"").slice(5)+'</span><span class="n">'+day.name+'</span><span class="s">'+parts.join(" · ")+'</span>';
       el.appendChild(r);
     });
+  }
+
+  // 把当前这一天已填的内容存下来（切换训练日时也会自动调用，免得丢）
+  function commitDraft(){
+    const ex={}; let any=false;
+    Object.keys(draft).forEach(k=>{ const d=draft[k]; if(d&&(d.w!=null||d.ok)){ ex[k]={w:d.w??null, ok:!!d.ok}; any=true; } });
+    if(!any) return false;
+    saveSession(todayStr()+"-"+current, {date:todayStr(), day:current, ex, ts:Date.now()});
+    return true;
   }
 
   // ---------- actions ----------
