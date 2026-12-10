@@ -110,6 +110,25 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
 .hrow .d{font-family:var(--mono);color:var(--muted)}
 .hrow .n{font-weight:600}
 .hrow .s{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:right}
+.ex .tip{grid-column:1/-1;background:transparent;border:0;border-top:1px dashed var(--line);border-radius:0;padding:0;margin-top:2px;min-width:0}
+.ex .tip summary{font-size:12.5px;font-weight:600;color:var(--muted);padding:7px 0 0}
+.ex .tip[open] summary{color:var(--fg)}
+.tipbody{padding:8px 0 2px;display:flex;flex-direction:column;gap:8px}
+.tipbody ul{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.fig{width:100%;max-width:420px;height:auto;align-self:center;display:block;background:var(--bg);border-radius:10px}
+.fig .b{stroke:var(--fg);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.fig .b2{stroke:var(--muted)}
+.fig .hd{fill:var(--fg)}
+.fig .q{stroke:var(--muted);stroke-width:2.5;stroke-linecap:round;opacity:.75}
+.fig .qr{fill:none;stroke:var(--muted);stroke-width:2;opacity:.75}
+.fig .g{stroke:var(--line);stroke-width:1.5;stroke-linecap:round}
+.fig .rp{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:3 2.5}
+.fig .w{fill:var(--accent)}
+.fig .wi{fill:var(--bg)}
+.fig .ar{stroke:var(--ok);stroke-width:2.2;stroke-linecap:round}
+.fig .arh{fill:var(--ok)}
+.fig text{font-size:9px;fill:var(--muted);font-family:var(--sans)}
+.fig text.bad{fill:var(--warn);font-weight:600}
 @media (prefers-reduced-motion:no-preference){.tab,.chk,.btn{transition:background .15s,color .15s}}
 </style>
 
@@ -369,6 +388,189 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
       {id:"sapd",    name:"直臂下压",       t:"3×12",    inc:0,   u:"mach"},
       {id:"pushup",  name:"俯卧撑",         t:"2×力竭",  inc:0,   u:"load"}]}
   ];
+  /*TIPS-BEGIN*/
+  // ---------- 动作要点和示意图（小人按关节角度现画，不用外部图片） ----------
+  // 角度：0 朝上、90 朝右（小人面朝右）、180 朝下、270 朝左。每格 150×120，地面在 y=106。
+  const FL={t:30,ua:15,fa:15,th:21,sh:21};
+  function fpt(p,ang,len){ const r=ang*Math.PI/180; return [p[0]+Math.sin(r)*len, p[1]-Math.cos(r)*len]; }
+  function fik(p,q,l1,l2,b){ let dx=q[0]-p[0], dy=q[1]-p[1], d=Math.hypot(dx,dy)||0.01; const m=l1+l2-0.01; if(d>m){ dx*=m/d; dy*=m/d; d=m; }
+    const ux=dx/d, uy=dy/d, a=(l1*l1-l2*l2+d*d)/(2*d), h=Math.sqrt(Math.max(0,l1*l1-a*a)); return [[p[0]+a*ux+b*h*uy, p[1]+a*uy-b*h*ux],[p[0]+dx,p[1]+dy]]; }
+  function fman(P){
+    const hp=P.hp.slice(); let J={};
+    const build=()=>{ J={}; J.hp=hp.slice(); J.s=fpt(hp,P.t,FL.t); J.hd=fpt(J.s,P.hd==null?P.t:P.hd,10);
+      (P.l||[]).forEach((q,i)=>{ let k,f; if(Array.isArray(q)){ k=fpt(hp,q[0],FL.th); f=fpt(k,q[1],FL.sh); } else { const r=fik(hp,q.to,FL.th,FL.sh,q.b||1); k=r[0]; f=r[1]; } J["k"+i]=k; J["f"+i]=f; });
+      (P.a||[]).forEach((q,i)=>{ let e,h; if(Array.isArray(q)){ e=fpt(J.s,q[0],FL.ua); h=fpt(e,q[1],FL.fa); } else { const r=fik(J.s,q.to,FL.ua,FL.fa,q.b||-1); e=r[0]; h=r[1]; } J["e"+i]=e; J["h"+i]=h; }); };
+    build();
+    if(!P.fix){ let my=J.hd[1]+5; Object.keys(J).forEach(k=>{ if(k!=="hd"&&J[k][1]>my) my=J[k][1]; }); hp[1]+=104-my; build(); }
+    return J;
+  }
+  const f1=n=>(Math.round(n*10)/10);
+  function fpl(pts,c){ return '<polyline class="'+c+'" points="'+pts.map(p=>f1(p[0])+","+f1(p[1])).join(" ")+'"/>'; }
+  function far(p,q){ const dx=q[0]-p[0],dy=q[1]-p[1],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
+    const a=[q[0]-ux*6+uy*3.5,q[1]-uy*6-ux*3.5], b=[q[0]-ux*6-uy*3.5,q[1]-uy*6+ux*3.5];
+    return '<line class="ar" x1="'+f1(p[0])+'" y1="'+f1(p[1])+'" x2="'+f1(q[0]-ux*5)+'" y2="'+f1(q[1]-uy*5)+'"/><polygon class="arh" points="'+[q,a,b].map(v=>f1(v[0])+","+f1(v[1])).join(" ")+'"/>'; }
+  function fpanel(F,P,ox,cap,extra){
+    const J=P?fman(P):{};
+    const R=p=>{ if(typeof p==="string") return J[p]||[0,0]; if(typeof p[0]==="string"){ const q=J[p[0]]||[0,0]; return [q[0]+p[1],q[1]+p[2]]; } return p; };
+    const prims=(F.eq||[]).concat(extra||[]);
+    let o='<g transform="translate('+ox+',0)">';
+    if(!F.nog) o+='<line class="g" x1="4" y1="106" x2="146" y2="106"/>';
+    prims.forEach(x=>{ let a,b;
+      if(x[0]==="l"){ a=R(x[1]); b=R(x[2]); o+='<line class="q" x1="'+f1(a[0])+'" y1="'+f1(a[1])+'" x2="'+f1(b[0])+'" y2="'+f1(b[1])+'"/>'; }
+      else if(x[0]==="r") o+='<rect class="qr" x="'+x[1]+'" y="'+x[2]+'" width="'+x[3]+'" height="'+x[4]+'" rx="2"/>';
+      else if(x[0]==="rope"){ a=R(x[1]); b=R(x[2]); o+='<line class="rp" x1="'+f1(a[0])+'" y1="'+f1(a[1])+'" x2="'+f1(b[0])+'" y2="'+f1(b[1])+'"/>'; }
+      else if(x[0]==="bl"){ o+=fpl([R(x[1]),R(x[2])],"b"); }
+    });
+    if(P){ const n=(P.l||[]).length, m=(P.a||[]).length, c2=F.fr?"b":"b b2";
+      for(let i=n-1;i>=1;i--) o+=fpl([J.hp,J["k"+i],J["f"+i]],c2);
+      for(let i=m-1;i>=1;i--) o+=fpl([J.s,J["e"+i],J["h"+i]],c2);
+      if(n) o+=fpl([J.hp,J.k0,J.f0],"b");
+      o+=fpl([J.hp,J.s],"b")+'<circle class="hd" cx="'+f1(J.hd[0])+'" cy="'+f1(J.hd[1])+'" r="7"/>';
+      if(m) o+=fpl([J.s,J.e0,J.h0],"b");
+    }
+    prims.forEach(x=>{ let a;
+      if(x[0]==="c"||x[0]==="bc"){ a=R(x[1]); o+='<circle class="'+(x[0]==="bc"?"hd":"w")+'" cx="'+f1(a[0])+'" cy="'+f1(a[1])+'" r="'+x[2]+'"/>'; }
+      else if(x[0]==="db"){ a=R(x[1]); o+='<circle class="w" cx="'+f1(a[0])+'" cy="'+f1(a[1])+'" r="4.5"/>'; }
+      else if(x[0]==="bar"){ a=R(x[1]); o+='<circle class="w" cx="'+f1(a[0])+'" cy="'+f1(a[1])+'" r="5"/><circle class="wi" cx="'+f1(a[0])+'" cy="'+f1(a[1])+'" r="1.8"/>'; }
+    });
+    prims.forEach(x=>{ if(x[0]==="ar") o+=far(R(x[1]),R(x[2])); else if(x[0]==="tx"){ const a=R(x[1]); o+='<text x="'+f1(a[0])+'" y="'+f1(a[1])+'" text-anchor="middle">'+x[2]+'</text>'; } });
+    if(cap) o+='<text class="cap'+(cap.charAt(0)==="✕"?" bad":"")+'" x="75" y="118" text-anchor="middle">'+cap+'</text>';
+    return o+'</g>';
+  }
+  function figSVG(F){
+    const one=!F.b&&!F.eb;
+    return '<svg class="fig" viewBox="0 0 300 122" role="img" aria-label="动作示意图">'+
+      (one ? fpanel(F,F.a,75,F.ca,F.ea) : fpanel(F,F.a,0,F.ca||"开始",F.ea)+'<line class="g" x1="150" y1="14" x2="150" y2="100"/>'+fpanel(F,F.b||F.a,150,F.cb||"到位",F.eb))+'</svg>';
+  }
+  const SEAT=[["l",[42,90],[72,90]],["l",[42,90],[36,50]],["l",[56,90],[56,106]]];
+  const BENCH=[["l",[32,88],[92,88]],["l",[42,88],[42,106]],["l",[84,88],[84,106]]];
+  const GOAT=[["l",[60,87],[74,73]],["l",[67,80],[67,106]],["c",[42,100],3.5]];
+  const HAMS={hp:[84,99],t:270,hd:270,a:[[60,40]],l:[[8,8],[90,90]],fix:1};
+  const FIGS={
+    bridge:{a:{hp:[78,99],t:270,hd:270,a:[[92,90]],l:[{to:[104,104],b:1}],fix:1},
+      b:{hp:[76,89],t:250,hd:268,a:[[105,92]],l:[{to:[104,104],b:1}],fix:1}, eb:[["ar",[76,80],[76,64]]], ca:"仰躺屈膝", cb:"夹屁股抬起，停 2 秒"},
+    hack:{eq:[["l",[40,22],[74,100]],["l",[80,100],[94,86]]],
+      a:{hp:[60,60],t:336,a:[[175,20]],l:[{to:[86,92],b:1}],fix:1},
+      b:{hp:[67,76],t:336,a:[[175,20]],l:[{to:[86,92],b:1}],fix:1}, eb:[["ar",[34,40],[40,54]]], ca:"背贴靠垫，膝盖不锁死", cb:"蹲到大腿和踏板平行"},
+    legcurl:{eq:[["l",[46,88],[76,88]],["l",[46,88],[38,50]],["l",[60,88],[60,106]]],
+      a:{hp:[52,82],t:350,a:[[160,100]],l:[[92,95]],fix:1}, ea:[["c",["f0",-3,7],4]],
+      b:{hp:[52,82],t:350,a:[[160,100]],l:[[92,210]],fix:1}, eb:[["c",["f0",-7,1],4],["ar",[96,92],[80,103]]], ca:"腿伸直", cb:"脚跟往屁股下面勾"},
+    lunge:{a:{hp:[72,0],t:0,a:[[172,176]],l:[[176,180],[186,182]]},
+      b:{hp:[70,80],t:2,a:[[172,176]],l:[{to:[94,104],b:1},{to:[42,104],b:1}],fix:1}, ca:"站直", cb:"直上直下，前膝对脚尖"},
+    hyper:{eq:GOAT, a:{hp:[70,68],t:125,hd:125,a:[[280,100]],l:[[225,225]],fix:1},
+      b:{hp:[70,68],t:45,hd:45,a:[[200,20]],l:[[225,225]],fix:1}, eb:[["ar",[110,62],[116,46]]], ca:"从胯这里往下折", cb:"抬到一条直线就停"},
+    supine:{eq:GOAT, a:{hp:[70,68],t:80,hd:80,a:[[330,300]],l:[[225,225]],fix:1}, ea:[["c","h0",6]],
+      b:{hp:[70,68],t:80,hd:80,a:[[330,300]],l:[[225,225]],fix:1}, eb:[["c","h0",6],["ar",[72,26],[58,26]],["ar",[90,26],[104,26]]], ca:"静态撑：身体挺平不塌", cb:"抱片慢慢左右转"},
+    plank:{a:{hp:[71,94],t:77.5,hd:80,a:[[180,90]],l:[[257.5,257.5]],fix:1},
+      b:{hp:[71,101],t:65,hd:75,a:[[180,90]],l:[[264,264]],fix:1}, ca:"头到脚一条线，夹屁股", cb:"✕ 不要塌腰"},
+    sideplank:{a:{hp:[71,94],t:77.5,hd:77.5,a:[[180,90],[0,0]],l:[[257.5,257.5]],fix:1},
+      b:{hp:[70,97],t:72.7,hd:72.7,a:[[180,90],[0,0]],l:[[252.6,275]],fix:1}, ca:"侧着撑，身体一条线", cb:"腰先累：改膝盖着地"},
+    deadbug:{a:{hp:[82,99],t:270,hd:270,a:[[0,0],[0,0]],l:[[0,90],[0,90]],fix:1},
+      b:{hp:[82,99],t:270,hd:270,a:[[0,0],[300,290]],l:[[0,90],[70,82]],fix:1}, ca:"手指天，腰贴住地", cb:"对侧手脚慢放，腰不离地"},
+    birddog:{a:{hp:[55,80],t:78.5,hd:85,a:[[180,180]],l:[[180,270]],fix:1},
+      b:{hp:[55,80],t:78.5,hd:85,a:[[180,180],[82,82]],l:[[180,270],[266,266]],fix:1}, ca:"手在肩下，膝在胯下", cb:"对侧手脚伸平，停 3-5 秒"},
+    cardio:{nog:1,eq:[["l",[14,106],[136,84]],["l",[108,90],[112,52]],["l",[104,52],[126,49]]],
+      a:{hp:[70,57],t:8,a:[[140,75],[215,160]],l:[{to:[86,91],b:1},{to:[56,96.5],b:1}],fix:1}, ca:"身体稍前倾，手自然摆，不扶扶手"},
+    hams:{a:HAMS, ea:[["rope","h0","f0"]], ca:"仰躺抬一条腿，拉到大腿后面发紧"},
+    shst:{fr:1,a:{hp:[75,0],t:0,a:[[30,205],[215,95]],l:[[176,180],[184,180]]}, ea:[["l","h0","h1"]], b:HAMS, eb:[["rope","h0","f0"]], ca:"拉肩（从背后看）：两手拉毛巾", cb:"拉大腿后面"},
+    facepull:{eq:[["l",[140,8],[140,106]]],
+      a:{hp:[58,0],t:355,a:[{to:[100,30],b:-1}],l:[[172,180],[190,180]]}, ea:[["rope",[140,24],"h0"]],
+      b:{hp:[58,0],t:352,a:[[272,52]],l:[[172,180],[190,180]]}, eb:[["rope",[140,24],"h0"],["ar",[108,14],[92,14]]], ca:"绳在脸的高度", cb:"拉向额头，手肘抬高"},
+    row:{eq:[["l",[28,88],[72,88]],["l",[40,88],[40,106]],["l",[64,88],[64,106]],["l",[94,72],[94,98]],["l",[130,58],[130,106]]],
+      a:{hp:[50,82],t:8,a:[{to:[86,62],b:-1}],l:[{to:[91,86],b:1}],fix:1}, ea:[["rope",[130,64],"h0"]],
+      b:{hp:[50,82],t:358,a:[{to:[62,68],b:-1}],l:[{to:[91,86],b:1}],fix:1}, eb:[["rope",[130,64],"h0"],["ar",[104,50],[88,50]]], ca:"坐直，手臂伸出去", cb:"拉到肚子，肩胛往后夹"},
+    bench:{eq:BENCH, a:{hp:[86,83],t:270,hd:270,a:[[110,0]],l:[{to:[108,104],b:1}],fix:1}, ea:[["bar","h0"]],
+      b:{hp:[86,83],t:270,hd:270,a:[[5,0]],l:[{to:[108,104],b:1}],fix:1}, eb:[["bar","h0"],["ar",[76,66],[76,50]]], ca:"把手在胸口高度", cb:"推直不锁死，肩胛贴垫"},
+    pulldown:{eq:[["l",[54,90],[78,90]],["l",[66,90],[66,106]],["l",[72,78],[88,78]]],
+      a:{hp:[64,84],t:352,a:[{to:[72,16],b:-1}],l:[[92,180]],fix:1}, ea:[["rope",[72,2],"h0"],["bar","h0"]],
+      b:{hp:[64,84],t:345,a:[[165,10]],l:[[92,180]],fix:1}, eb:[["rope",[72,2],"h0"],["bar","h0"],["ar",[96,22],[96,38]]], ca:"手臂伸直，肩膀先下沉", cb:"拉到锁骨，手肘往下"},
+    latraise:{fr:1,a:{hp:[75,0],t:0,a:[[168,174],[192,186]],l:[[176,180],[184,180]]}, ea:[["db","h0"],["db","h1"]],
+      b:{hp:[75,0],t:0,a:[[100,95],[260,265]],l:[[176,180],[184,180]]}, eb:[["db","h0"],["db","h1"],["ar",[114,62],[114,48]],["ar",[36,62],[36,48]]], ca:"正面看：手肘微弯", cb:"抬到肩膀高就停，不耸肩"},
+    pushdown:{eq:[["l",[118,6],[118,106]]],
+      a:{hp:[66,0],t:8,a:[[176,55]],l:[[178,180]]}, ea:[["rope",[118,10],"h0"]],
+      b:{hp:[66,0],t:8,a:[[176,172]],l:[[178,180]]}, eb:[["rope",[118,10],"h0"],["ar",[96,58],[96,74]]], ca:"大臂夹在身体两侧", cb:"只动小臂，压到伸直"},
+    curl:{a:{hp:[72,0],t:0,a:[[178,170]],l:[[180,180]]}, ea:[["bar","h0"]],
+      b:{hp:[72,0],t:0,a:[[178,25]],l:[[180,180]]}, eb:[["bar","h0"],["ar",[100,58],[100,42]]], ca:"大臂贴住身体", cb:"只弯手肘，身体不后仰"},
+    hang:{nog:1,fr:1,eq:[["l",[40,5],[110,5]]], a:{hp:[75,64],t:0,a:[[20,10],[340,350]],l:[[180,180]],fix:1}, ca:"肩膀往下沉、别耸肩，身体不晃"},
+    hold:{fr:1,a:{hp:[75,0],t:0,a:[[170,176],[190,184]],l:[[177,180],[183,180]]}, ea:[["db","h0"]],
+      b:{hp:[72,0],t:11,a:[[168,176],[192,186]],l:[[177,180],[183,180]]}, eb:[["db","h0"]], ca:"单手提，站得笔直", cb:"✕ 不要歪向一边"},
+    tbar:{a:{hp:[50,68],t:55,hd:65,a:[[180,180]],l:[{to:[58,104],b:1}],fix:1}, ea:[["l",[132,104],"h0"],["c","h0",7]],
+      b:{hp:[50,68],t:55,hd:65,a:[[255,150]],l:[{to:[58,104],b:1}],fix:1}, eb:[["l",[132,104],"h0"],["c","h0",7],["ar",[100,84],[100,68]]], ca:"屁股往后坐，背挺平", cb:"拉向肚子，背不拱"},
+    chestpress:{eq:SEAT, a:{hp:[48,84],t:352,a:[[215,85]],l:[[92,180]],fix:1}, ea:[["bar","h0"]],
+      b:{hp:[48,84],t:352,a:[[88,88]],l:[[92,180]],fix:1}, eb:[["bar","h0"],["ar",[70,42],[86,42]]], ca:"把手在胸口高度", cb:"往前推直，背贴靠垫"},
+    shpress:{eq:SEAT, a:{hp:[48,84],t:356,a:[[140,5]],l:[[92,180]],fix:1}, ea:[["bar","h0"]],
+      b:{hp:[48,84],t:356,a:[[8,2]],l:[[92,180]],fix:1}, eb:[["bar","h0"],["ar",[76,44],[76,28]]], ca:"把手在肩膀高度", cb:"往上推，腰不离靠垫"},
+    legraise:{a:{hp:[70,99],t:270,hd:270,a:[[92,90]],l:[[55,100]],fix:1},
+      b:{hp:[70,99],t:270,hd:270,a:[[92,90]],l:[[8,95]],fix:1}, eb:[["ar",[108,78],[94,68]]], ca:"屈膝，腰贴住地", cb:"膝盖收向胸口，腰不离地"},
+    goblet:{a:{hp:[72,0],t:0,a:[[165,15]],l:[[180,180]]}, ea:[["db","h0"]],
+      b:{hp:[64,84],t:18,a:[[150,10]],l:[{to:[78,104],b:1}],fix:1}, eb:[["db","h0"]], ca:"哑铃抱在胸口", cb:"屁股往后往下坐，背挺直"},
+    stepup:{eq:[["r",82,92,44,14]], a:{hp:[70,62],t:5,a:[[180,180]],l:[{to:[94,92],b:1},{to:[66,104],b:1}],fix:1},
+      b:{hp:[98,50],t:0,a:[[180,180]],l:[[180,180],[195,185]],fix:1}, eb:[["ar",[124,60],[124,44]]], ca:"整只脚踩实", cb:"用上面那条腿蹬上去"},
+    dbrow:{eq:[["r",44,82,84,6],["l",[54,88],[54,106]],["l",[118,88],[118,106]]],
+      a:{hp:[66,62],t:84,hd:84,a:[[180,180],{to:[98,82],b:1}],l:[{to:[62,104],b:1},[180,270]],fix:1}, ea:[["db","h0"]],
+      b:{hp:[66,62],t:84,hd:84,a:[[255,160],{to:[98,82],b:1}],l:[{to:[62,104],b:1},[180,270]],fix:1}, eb:[["db","h0"],["ar",[102,98],[102,82]]], ca:"一手一膝撑凳，背放平", cb:"手肘贴身往后上方拉"},
+    pallof:{nog:1, eq:[["l",[10,24],[10,96]]],
+      ea:[["rope",[10,60],[77,54]],["bl",[58,72],[96,72]],["bl",[58,72],[77,54]],["bl",[96,72],[77,54]],["bc",[77,74],8]],
+      eb:[["rope",[10,60],[77,30]],["bl",[58,72],[96,72]],["bl",[58,72],[77,30]],["bl",[96,72],[77,30]],["bc",[77,74],8],["ar",[104,56],[104,38]]], ca:"从头顶往下看：手在胸口", cb:"往正前推直，身体不被拉转"},
+    skull:{eq:BENCH, a:{hp:[86,83],t:270,hd:270,a:[[0,0]],l:[{to:[108,104],b:1}],fix:1}, ea:[["bar","h0"]],
+      b:{hp:[86,83],t:270,hd:270,a:[[355,262]],l:[{to:[108,104],b:1}],fix:1}, eb:[["bar","h0"]], ca:"手臂竖直", cb:"大臂不动，放到额头上方"},
+    kickback:{a:{hp:[54,66],t:78,hd:80,a:[[262,180]],l:[{to:[58,104],b:1}],fix:1}, ea:[["db","h0"]],
+      b:{hp:[54,66],t:78,hd:80,a:[[262,264]],l:[{to:[58,104],b:1}],fix:1}, eb:[["db","h0"],["ar",[62,86],[48,76]]], ca:"俯身，大臂贴着身体", cb:"只伸小臂，到手臂伸直"},
+    sapd:{eq:[["l",[124,6],[124,106]]], a:{hp:[62,0],t:15,a:[[62,62]],l:[[176,182]]}, ea:[["rope",[124,10],"h0"]],
+      b:{hp:[62,0],t:15,a:[[150,150]],l:[[176,182]]}, eb:[["rope",[124,10],"h0"],["ar",[104,46],[96,62]]], ca:"手臂伸直，身体稍前倾", cb:"直着手臂压到大腿前"},
+    pushup:{a:{hp:[63.5,86.3],t:66.7,hd:72,a:[[180,180]],l:[[246.7,246.7]],fix:1},
+      b:{hp:[64,97],t:80,hd:82,a:[{to:[93,104],b:-1}],l:[[261,261]],fix:1}, ca:"头到脚一条线", cb:"胸口快贴地，不塌腰"}
+  };
+  const PD=["大腿卡在垫子下面，坐直，身体稍微后仰一点。","先把肩膀往下沉，再拉手肘往下往后，拉到锁骨前面。","不靠身体后仰甩下来，慢慢放回到手臂伸直。感觉在背两侧。"];
+  const LR=["身体稍微前倾一点，手肘微弯。","往两边抬到肩膀高就停，手肘带着手走。","不耸肩、不甩身体，放下要慢。重量宁轻勿重。"];
+  const PSH=["大臂夹在身体两侧不动，身体稍微前倾。","只动小臂，压到手臂伸直，停一下，再慢慢回到小臂略高于水平。","手肘不往前跑、肩膀不往前压。感觉在大臂后面。"];
+  const CRL=["站直，大臂贴住身体，手肘不往前跑。","只弯手肘把重量举起来，顶上夹一下，慢慢放到手臂快伸直。","身体不后仰、不甩。腰有感觉就减重量。"];
+  const TIPS={
+    bridge:{f:"bridge",p:["仰躺屈膝，脚跟踩实，脚离屁股大约一个脚掌远。","先夹屁股再抬，抬到肩、屁股、膝盖一条线，停 2 秒。","感觉应该在屁股。只觉得大腿后面酸：把脚收近一点；腰酸：抬低一点，先收肚子再抬。","不要用腰往上顶，不要抬得过高。"]},
+    squat:{f:"hack",p:["背和屁股全程贴住靠垫，脚与肩同宽，踩在踏板中间偏上。","慢慢蹲到大腿和踏板平行，膝盖对着脚尖方向，不往里扣。","起来时整只脚发力，脚跟不离板；到顶膝盖不锁死。","屁股往下卷、腰离开靠垫，就蹲浅一点。"]},
+    legcurl:{f:"legcurl",p:["靠背调到膝盖对准机器的转轴，挡板压住大腿，滚垫放在脚踝后上方。","脚跟往屁股下面勾，勾到底停一下，再慢慢放回（放 2-3 秒）。","屁股不离座、腰不拱。感觉在大腿后面。"]},
+    lunge:{f:"lunge",p:["步子迈大一点，身体直上直下，不往前扑。","前腿膝盖对着脚尖，力踩在前脚整只脚上。","后膝快碰到地就起。站不稳就扶着东西，或者改成原地做。"]},
+    hyper:{f:"hyper",p:["垫子上沿卡在胯骨下面一点，胯要能自由折。","往下是从胯这里折，背挺直；起来时夹屁股，抬到身体一条直线就停，不往后仰。","感觉应该在屁股和大腿后面。主要是腰酸：幅度做小、次数做少。","徒手，双手抱胸，不赶次数。"]},
+    supine:{f:"supine",p:["脸朝上坐在山羊凳上，脚勾住，身体往后放到差不多一条线。","静态撑：收紧肚子挺住，不塌腰、不憋气。","左右：抱着片慢慢转向一边、再转向另一边，幅度小，不甩。","腰后面发酸发紧就坐起来歇，先不加片。"]},
+    plank10:{f:"plank",p:["手肘在肩膀正下方，头到脚一条线。","夹屁股、收肚子（像有人要打你肚子一拳），每次只撑 10 秒，歇 3 秒。","腰一有感觉就停这一组，不硬撑。","塌腰、撅屁股都算做错。"]},
+    sideplank10:{f:"sideplank",p:["侧躺，手肘在肩膀正下方，身体从头到脚一条线，胯不往下掉、屁股不往后撅。","每次 10 秒，歇 3 秒。感觉在贴地那一侧的肚子侧面。","腰先累或者胳膊撑不住：改成膝盖着地做，照样 10 秒一次。","肩膀往下沉，别耸着顶到耳朵边。"]},
+    deadbug:{f:"deadbug",p:["仰躺，手指天，大腿竖直、小腿放平。先把腰压住地面。","对侧的手和脚慢慢放下去（不碰地），再收回，换另一边。","全程腰不离地；一离地说明放得太低，把幅度收小。","慢慢做，往下放的时候呼气。"]},
+    birddog:{f:"birddog",p:["手在肩膀下面、膝盖在胯下面，背放平。","对侧的手和脚伸平，停 3-5 秒，慢慢收回换边。","腰不塌、胯不歪，像背上放了一杯水。脚不用抬得比屁股高。"]},
+    cardio:{f:"cardio",p:["坡度 15，速度 4.5 左右，按心率 130-145 来调速度。","不扶扶手，身体稍微前倾，步子自然，整只脚落地。","腰酸或者忍不住想扶：先降速度，再降坡度。"]},
+    stretch:{f:"hams",p:["仰躺，一条腿抬起来，用手或毛巾拉住，另一条腿放平。","拉到大腿后面发紧但不疼，每条腿 30 秒，做 2 次。","腰贴着地。不要站着弯腰去够脚。"]},
+    "upperA/stretch":{f:"shst",p:["拉肩：左手从背后往上够，右手在上面拿毛巾往上拉，约 1 分钟（左肩更紧，先拉左边）。","拉大腿后面：仰躺抬一条腿，用手或毛巾拉住，每条腿 30 秒，做 2 次。","都是拉到发紧、不疼为止，不憋气。"]},
+    facepull:{f:"facepull",p:["绳索调到脸的高度，用轻重量，双手握住绳子两头。","拉向额头，手肘抬高往两边打开，到位时夹一下肩胛骨，停 1 秒。","身体不后仰、不耸肩。感觉在肩膀后面和上背。"]},
+    row:{f:"row",p:["坐直、挺胸，膝盖微弯；手臂伸出去时腰不弯。","先把肩胛往后收，再把把手拉到肚子，手肘贴着身体往后走。","不靠身体往后仰来借力，慢慢放回。感觉在背中间。"]},
+    bench:{f:"bench",p:["躺好后肩胛往后往下夹住、贴紧垫子，脚踩实。","把手在胸口中间的高度，下放到手肘略低于肩膀，再推起，到顶不锁死。","手肘和身体的夹角大约 45-60 度，不要完全张开。屁股不离垫。"]},
+    npd:{f:"pulldown",p:PD},
+    wpd:{f:"pulldown",p:["握得比肩膀宽一个手掌左右。"].concat(PD).concat(["做引体就用助力，不甩腿。"])},
+    rpd:{f:"pulldown",p:["手心朝自己，握距和肩膀一样宽。","大腿卡在垫子下面，先把肩膀往下沉，手肘贴着身体往下拉到锁骨前面。","慢慢放回到手臂伸直，身体不甩。感觉在背和大臂前面。"]},
+    latr:{f:"latraise",p:LR}, ss2b:{f:"latraise",p:LR},
+    ss1a:{f:"pushdown",p:PSH}, vpush:{f:"pushdown",p:PSH}, ss3a:{f:"pushdown",p:PSH},
+    ss1b:{f:"curl",p:CRL}, ss4a:{f:"curl",p:CRL}, dbcurl:{f:"curl",p:CRL},
+    hang:{f:"hang",p:["双手与肩同宽握住杠，肩膀主动往下沉一点，别耸到耳朵边。","收一点肚子，身体不晃，正常呼吸。","挂到快握不住就下来。脚先踩到东西再松手，不要直接跳下来。"]},
+    hold:{f:"hold",p:["单手提哑铃站直，两边肩膀一样高。","身体不歪向任何一边，像没拿东西一样；收肚子、夹屁股。","每侧 30 秒。感觉在没拿哑铃那一侧的肚子侧面。"]},
+    tbar:{f:"tbar",p:["胸口有靠垫的那种：胸贴住垫子拉就行。","站着拉的那种：屁股往后坐、背挺平，拉向肚子，全程背不拱、不借力起身。","腰累的那天换成坐姿划船。"]},
+    chestpress:{f:"chestpress",p:["座位调到把手在胸口中间的高度，背和头贴住靠垫，肩胛往后夹。","往前推直不锁死，慢慢收回到手肘略过身体。","不耸肩、不把肩膀往前送。感觉在胸。"]},
+    shpress:{f:"shpress",p:["座位调到把手在肩膀的高度，背贴住靠垫，收肚子。","往上推到手臂快伸直，慢慢放到把手和耳朵差不多高。","腰不离开靠垫、不拱腰。肩膀卡或者疼就减重量、把幅度做小。"]},
+    legraise:{f:"legraise",p:["仰躺屈膝，手放在身体两边，先把腰压住地面。","用肚子把膝盖收向胸口，再慢慢放下，脚不落地。","腰一离地就停，改做死虫。不甩腿。"]},
+    goblet:{f:"goblet",p:["双手把哑铃竖着抱在胸口，脚比肩膀略宽，脚尖稍微朝外。","屁股往后往下坐，膝盖对着脚尖，蹲到大腿和地面平行。","背挺直、脚跟不离地。"]},
+    stepup:{f:"stepup",p:["整只脚踩在台阶上，身体稍微前倾。","用上面那条腿蹬上去，下面那条腿不蹬地借力。","慢慢下来，越慢越好。膝盖对着脚尖，不往里扣。"]},
+    dbrow:{f:"dbrow",p:["一手一膝撑在凳子上，背放平，和地面差不多平行。","手肘贴着身体往后上方拉，哑铃拉到肚子旁边，再慢慢放下。","身体不转、不耸肩。感觉在背。"]},
+    pallof:{f:"pallof",p:["侧对绳索站好，双手握把手放在胸口，脚与肩同宽，膝盖微弯。","往正前方慢慢推直，停 2 秒，再收回。","绳子想把你拉得转过去，你要顶住不动。身体和胯都不转。"]},
+    cgb:{f:"bench",p:["握距和肩膀一样宽就行，不用太窄。肩胛夹住、贴紧凳子。","下放时手肘贴着身体，杠落到胸口下沿，再推起。","手腕不往后折。感觉在大臂后面和胸。"]},
+    ss3b:{f:"skull",p:["仰躺，手臂竖直举着杠。","大臂不动，只弯手肘，把杠慢慢放到额头上方，再伸直。","手肘不往外张。手肘不舒服就换成绳索下压。"]},
+    ss4b:{f:"kickback",p:["俯身、背挺平，大臂贴着身体，和地面差不多平行。","只伸小臂到手臂伸直，停 1 秒，慢慢放回。","大臂不晃、不甩。重量要轻。"]},
+    sapd:{f:"sapd",p:["身体稍微前倾，手臂伸直（手肘微弯后就固定不动）。","直着手臂把杆压到大腿前面，停一下，慢慢放回到肩膀高度。","不弯手肘、不耸肩。感觉在背两侧、腋下后面。"]},
+    pushup:{f:"pushup",p:["手在肩膀下面略宽一点，头到脚一条线，夹屁股、收肚子。","下到胸口快贴地，手肘和身体的夹角大约 45 度，再推起。","不塌腰、不撅屁股。做不动就改成跪着做。"]}
+  };
+  TIPS["upperB/stretch"]=TIPS["upperA/stretch"];
+  const tipOpen=new Set();
+  function tipHTML(dayId,exId){
+    const T=TIPS[dayId+"/"+exId]||TIPS[exId]; if(!T) return "";
+    return '<details class="tip"><summary>动作要点和示意图</summary><div class="tipbody">'+(FIGS[T.f]?figSVG(FIGS[T.f]):"")+'<ul>'+T.p.map(x=>'<li>'+x+'</li>').join("")+'</ul></div></details>';
+  }
+  /*TIPS-END*/
   const CYCLE = ["lowerA","upperA","lowerB","upperB"];
   const WEEK = ["lowerA","upperA","func","lowerB","upperB"];   // Mon..Fri
   const WD = ["周日","周一","周二","周三","周四","周五","周六"];
@@ -472,9 +674,11 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
         '<div class="name">'+ex.name+'<span class="target">'+ex.t+' · <span class="u">'+U[ex.u]+'</span></span></div>'+
         '<div class="last">'+(last ? '上次 <b>'+last.w+'</b> '+(ex.m||'kg')+(last.ok?' ✓':'')+(up?' · <span class="up">'+up+'</span>':'') : '还没记录')+'</div>'+
         '<div class="ctl"><div class="kg"><input type="number" inputmode="decimal" step="0.5" min="0" id="w-'+current+'-'+ex.id+'" placeholder="'+(last?last.w:'0')+'"><span>'+(ex.m||'kg')+'</span></div>'+
-        '<button type="button" class="chk" id="ok-'+current+'-'+ex.id+'" aria-pressed="false">达标</button></div>';
+        '<button type="button" class="chk" id="ok-'+current+'-'+ex.id+'" aria-pressed="false">达标</button></div>'+
+        tipHTML(current,ex.id);
       list.appendChild(row);
       const inp=row.querySelector("input"), chk=row.querySelector(".chk");
+      const tp=row.querySelector(".tip"); if(tp){ const tk=current+"/"+ex.id; tp.open=tipOpen.has(tk); tp.ontoggle=()=>{ if(tp.open) tipOpen.add(tk); else tipOpen.delete(tk); }; }
       if(d.w!=null) inp.value=d.w;
       chk.setAttribute("aria-pressed", String(!!d.ok));
       inp.oninput=()=>{ draft[ex.id]=draft[ex.id]||{}; draft[ex.id].w = inp.value===""?null:Number(inp.value); };
