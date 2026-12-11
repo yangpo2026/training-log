@@ -199,7 +199,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
     <summary>加重规则</summary>
     <div class="body">
       <ul class="rules">
-        <li>每组都做到次数<b>上限</b>，点亮「达标」，下次按提示加重。</li>
+        <li>填了数就算这个动作<b>做完了</b>，不用再点什么。只有每组都做到次数<b>上限</b>时才点亮「做满」，下次按提示加重。</li>
         <li>深蹲 <b>+5 kg</b>；杠铃推拉 <b>+2.5 kg</b>；哑铃、器械<b>加一档</b>。</li>
         <li>加重后做不到下限，就保持这个重量，直到做满。</li>
         <li>每 7 周一个轻松周：重量减 30%，组数减 1。</li>
@@ -674,7 +674,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
         '<div class="name">'+ex.name+'<span class="target">'+ex.t+' · <span class="u">'+U[ex.u]+'</span></span></div>'+
         '<div class="last">'+(last ? '上次 <b>'+last.w+'</b> '+(ex.m||'kg')+(last.ok?' ✓':'')+(up?' · <span class="up">'+up+'</span>':'') : '还没记录')+'</div>'+
         '<div class="ctl"><div class="kg"><input type="number" inputmode="decimal" step="0.5" min="0" id="w-'+current+'-'+ex.id+'" placeholder="'+(last?last.w:'0')+'"><span>'+(ex.m||'kg')+'</span></div>'+
-        '<button type="button" class="chk" id="ok-'+current+'-'+ex.id+'" aria-pressed="false">达标</button></div>'+
+        '<button type="button" class="chk" id="ok-'+current+'-'+ex.id+'" aria-pressed="false">做满</button></div>'+
         tipHTML(current,ex.id);
       list.appendChild(row);
       const inp=row.querySelector("input"), chk=row.querySelector(".chk");
@@ -786,7 +786,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
   $("backup").onclick=()=>download("训练记录备份-"+todayStr()+".json",JSON.stringify({version:1,sessions,measures},null,2),"application/json");
   $("restore").onclick=()=>$("restore-file").click();
   $("restore-file").onchange=async e=>{ try{ const x=JSON.parse(await e.target.files[0].text()); if(!x.sessions||!x.measures) throw Error(); mergeInto(sessions,x.sessions); mergeInto(measures,x.measures); writeLocal(); renderAll(); $("syncmsg").textContent="备份已合并恢复"; ghAuto(); }catch(err){ $("syncmsg").textContent="文件无效，请选择训练记录 JSON 备份。"; } e.target.value=""; };
-  $("csv").onclick=()=>{ const rows=[["日期","训练日","动作","目标","数值","达标"]]; Object.values(sessions).forEach(s=>{ const day=DAYS.find(d=>d.id===s.day); (day?.ex||[]).forEach(ex=>{ const v=s.ex?.[ex.id]; if(v&&v.w!=null) rows.push([s.date,day.name,ex.name,ex.t,v.w,v.ok?"是":"否"]); }); }); Object.keys(measures).sort().forEach(k=>{ const m=measures[k]; rows.push([k,"体围","腰围 / 臂围 / 体重 / 握力","",[m.waist,m.arm,m.weight,m.grip].join(" / "),""]); }); const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\r\n"); download("训练记录-"+todayStr()+".csv",csv,"text/csv;charset=utf-8"); };
+  $("csv").onclick=()=>{ const rows=[["日期","训练日","动作","目标","数值","做满"]]; Object.values(sessions).forEach(s=>{ const day=DAYS.find(d=>d.id===s.day); (day?.ex||[]).forEach(ex=>{ const v=s.ex?.[ex.id]; if(v&&v.w!=null) rows.push([s.date,day.name,ex.name,ex.t,v.w,v.ok?"是":"否"]); }); }); Object.keys(measures).sort().forEach(k=>{ const m=measures[k]; rows.push([k,"体围","腰围 / 臂围 / 体重 / 握力","",[m.waist,m.arm,m.weight,m.grip].join(" / "),""]); }); const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\r\n"); download("训练记录-"+todayStr()+".csv",csv,"text/csv;charset=utf-8"); };
 
   // ---------- 自动上传到 GitHub（钥匙只存本机 tl.ghtoken，不进同步码、导出和备份） ----------
   const GH_REPO="yangpo2026/training-data", GH_FILE="data.json";
