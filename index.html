@@ -742,7 +742,8 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
     saving=true; $("save").disabled=true;
     const id=todayStr()+"-"+current;
     const doc={date:todayStr(), day:current, ex, ts:Date.now()};
-    try{ saveSession(id,doc); $("savedNote").hidden=false; setTimeout(()=>{$("savedNote").hidden=true;},2000); }
+    try{ saveSession(id,doc); $("savedNote").hidden=false; setTimeout(()=>{$("savedNote").hidden=true;},2000);
+      if(!ghToken()) setStatus("已存在这台手机里。自动上传没开启，云端没有这一份。", true); }
     catch(e){ setStatus("保存失败，请检查浏览器存储空间。", true); }
     renderAll();
     saving=false; $("save").disabled=false;
@@ -887,6 +888,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
     $("gh-token").value=""; ghInfo={}; ghSaveInfo(); ghRender(); ghUpload();
   };
   $("gh-off").onclick=()=>{
+    if(!confirm("确定要关闭自动上传，并把钥匙从这台设备删掉吗？")) return;
     try{ localStorage.removeItem("tl.ghtoken"); localStorage.removeItem("tl.ghinfo"); }catch(e){}
     $("gh-token").value=""; ghInfo={}; ghRender(); setStatus("已关闭自动上传，钥匙已从这台设备删除。");
   };
@@ -898,7 +900,11 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
     setStatus(n?"已从云端取回并合并 "+n+" 条记录。":"云端没有比本机更新的记录。");
   }); };
   ghRender();
+  try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
+  const ghNoData=()=>!Object.keys(sessions).length&&!Object.keys(measures).length;
   if(ghToken()) setStatus("已开启自动上传：每次保存会自动存一份到 GitHub。");
+  else if(ghNoData()) setStatus("这个浏览器里现在一条记录都没有，自动上传也没开启。以前填过的话：到最下面“备份与同步”填钥匙开启，再点“从云端取回”。", true);
+  else setStatus("自动上传没开启：记录只存在这台手机的这个浏览器里，清浏览器数据或换浏览器就没了。到最下面“备份与同步”填钥匙开启。", true);
   loadDraftFromToday(); renderList();
   ghRetry();
 })();
