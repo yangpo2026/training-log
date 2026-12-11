@@ -806,8 +806,14 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
     const tok=ghToken(); if(!tok) throw ghErr("还没填钥匙");
     const headers={"Authorization":"Bearer "+tok,"Accept":"application/vnd.github+json"};
     if(body) headers["Content-Type"]="application/json";
-    try{ return await fetch(GH_API,{method,headers,body:body?JSON.stringify(body):undefined,cache:"no-store"}); }
-    catch(e){ throw ghErr("网络不通，没连上 GitHub"); }
+    const opt={method,headers,cache:"no-store"};
+    if(body){ opt.body=JSON.stringify(body); if(opt.body.length<60000) opt.keepalive=true; }
+    try{ return await fetch(GH_API,opt); }
+    catch(e){
+      if(!opt.keepalive) throw ghErr("网络不通，没连上 GitHub");
+      delete opt.keepalive;
+      try{ return await fetch(GH_API,opt); }catch(e2){ throw ghErr("网络不通，没连上 GitHub"); }
+    }
   }
   async function ghGet(){
     const r=await ghFetch("GET");
@@ -860,9 +866,20 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
   function ghUpload(){
     if(ghWaiting) return ghChain;
     ghWaiting=true;
-    return ghRun(async()=>{ ghWaiting=false; await ghUploadOnce(); ghInfo={ok:Date.now()}; ghSaveInfo(); setStatus("已自动上传到 GitHub（"+ghTime(ghInfo.ok)+"）。"); });
+    return ghRun(async()=>{ ghWaiting=false; const t0=Date.now(); await ghUploadOnce(); ghInfo={ok:t0}; ghSaveInfo(); setStatus("已自动上传到 GitHub（"+ghTime(ghInfo.ok)+"）。"); });
   }
   function ghAuto(){ if(ghToken()) ghUpload(); }
+  // 本机有没有比“上次传成功”更新的记录
+  function ghDirty(){ const ok=ghInfo.ok||0; return Object.values(sessions).concat(Object.values(measures)).some(v=>v&&(v.ts||0)>ok); }
+  let ghLastTry=0;
+  function ghRetry(){
+    if(!ghToken()||ghBusy||ghWaiting||!ghDirty()) return;
+    if(Date.now()-ghLastTry<30000) return;
+    ghLastTry=Date.now(); setStatus("有记录还没传到 GitHub，正在补传…"); ghUpload();
+  }
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") ghRetry(); });
+  window.addEventListener("online",ghRetry);
+  window.addEventListener("pageshow",ghRetry);
   $("gh-on").onclick=()=>{
     const v=$("gh-token").value.trim();
     if(!v){ setStatus(ghToken()?"已经开启了。要换钥匙就把新钥匙粘贴进框里再点。":"先把钥匙粘贴到框里。"); $("gh-token").focus(); return; }
@@ -883,6 +900,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:v
   ghRender();
   if(ghToken()) setStatus("已开启自动上传：每次保存会自动存一份到 GitHub。");
   loadDraftFromToday(); renderList();
+  ghRetry();
 })();
 </script>
 
